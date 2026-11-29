@@ -2277,6 +2277,16 @@
     // ただし自社応募から10日以上経過した人だけを対象にする（河添の指示 2026-11-23 v2）。
     // 応募直後（0〜9日）の人は未接触などの通常パイプラインに残し、他タブと被らせない。
     // 他社CSV単独の人は自社候補データに追加されないため、ここには入らない。
+    // 3日以内・未FIX（within3days／unfixed）は激アツより優先する（河添の決定 2026-11-29）。
+    // FIX待ちで直近12〜240時間にアテンドした人は、直近の他社応募があっても先にこちらへ入れる。
+    // （従来は激アツが最優先で、応募日の古さに引っ張られて未FIX側と被っていた。）
+    var isStartUnder30OrEmpty = (daysFromTodayToStart === null || daysFromTodayToStart <= 29);
+    if (isFixWait && isStartUnder30OrEmpty && attendD) {
+      var diffHours = (now.getTime() - attendD.getTime()) / 3600000;
+      if (diffHours >= 12 && diffHours <= 72) return 'within3days';
+      if (diffHours >= 73 && diffHours <= 240) return 'unfixed';
+    }
+
     var personAge = getCandidateAge(c);
     if ((isHotStatus || isUncontacted) && applyAge !== null && applyAge >= 10 && Number.isFinite(personAge) && personAge <= 65 && hasRecentExternalApplication(c)) return 'externalHot';
 
@@ -2286,12 +2296,6 @@
       return 'excluded_other';
     }
 
-    var isStartUnder30OrEmpty = (daysFromTodayToStart === null || daysFromTodayToStart <= 29);
-    if (isFixWait && isStartUnder30OrEmpty && attendD) {
-      var diffHours = (now.getTime() - attendD.getTime()) / 3600000;
-      if (diffHours >= 12 && diffHours <= 72) return 'within3days';
-      if (diffHours >= 73 && diffHours <= 240) return 'unfixed';
-    }
 
     // 掘り起こし＝自社で内定が決まったことがない人へのアプローチ（河添の定義 2026-11-23 v2）。
     // 対象・除外・日数条件の実体は isHotEligibleRecord に一本化
