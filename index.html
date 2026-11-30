@@ -573,7 +573,7 @@
   </div>
 
     <!-- 12秒間 即時取り消し＆短縮版再送トーストバー（連続送信の邪魔をしない画面下部スリムバー） -->
-  <div id="undoToastBar" style="position:fixed; bottom:0; left:0; right:0; z-index:9999; padding-bottom: env(safe-area-inset-bottom, 0px);" class="hidden bg-zinc-950/95 text-white border-t-2 border-orange-500 shadow-2xl">
+  <div id="undoToastBar" style="position:fixed; bottom:0; left:0; right:0; z-index:9999; padding-bottom: env(safe-area-inset-bottom, 0px); transition: bottom .3s ease;" class="hidden bg-zinc-950/95 text-white border-t-2 border-orange-500 shadow-2xl">
     <div class="max-w-3xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
       <div class="truncate">
         <span id="undoToastText" class="font-bold text-emerald-400">✅ 記録済</span>
@@ -3489,6 +3489,28 @@
     showPopup(label + 'をコピーしました', val);
   };
 
+  // トーストバーがモーダルのフッターボタンに被らないよう、モーダル表示中はフッターの上へスライドさせる（2026-12-01 河添）
+  function layoutUndoToastBar() {
+    var bar = document.getElementById('undoToastBar');
+    if (!bar || bar.classList.contains('hidden')) return;
+    var offset = 0;
+    var modals = document.querySelectorAll('.modal-backdrop');
+    for (var i = 0; i < modals.length; i++) {
+      var m = modals[i];
+      if (m.classList.contains('hidden')) continue;
+      var panel = m.firstElementChild;
+      if (!panel) continue;
+      var pr = panel.getBoundingClientRect();
+      var footer = panel.lastElementChild;
+      var fh = footer ? footer.getBoundingClientRect().height : 0;
+      offset = Math.max(0, Math.round((window.innerHeight - pr.bottom) + fh + 6));
+    }
+    var maxOff = Math.max(0, window.innerHeight - bar.offsetHeight - 56);
+    if (offset > maxOff) offset = maxOff;
+    bar.style.bottom = offset + 'px';
+  }
+  window.addEventListener('resize', layoutUndoToastBar);
+
   function showUndoToastBar(c) {
     var bar = document.getElementById('undoToastBar');
     var txt = document.getElementById('undoToastText');
@@ -3504,6 +3526,7 @@
     cnt.textContent = '(' + rem + '秒)';
     if (resendBtn) resendBtn.classList.remove('hidden');
     bar.classList.remove('hidden');
+    layoutUndoToastBar();
 
     state.undoToastInterval = setInterval(function() {
       rem--;
@@ -3584,6 +3607,7 @@
     cnt.textContent = '(' + rem + '秒)';
     if (resendBtn) resendBtn.classList.add('hidden');
     bar.classList.remove('hidden');
+    layoutUndoToastBar();
 
     state.undoToastInterval = setInterval(function() {
       rem--;
@@ -5025,10 +5049,12 @@
     if (id === 'excludedModal') renderExcludedModal();
     if (id === 'mergeInfoModal') renderMergeInfoModal();
     document.getElementById(id).classList.remove('hidden');
+    requestAnimationFrame(function(){ layoutUndoToastBar(); });
   };
 
   window.closeModal = function(id) {
     document.getElementById(id).classList.add('hidden');
+    requestAnimationFrame(function(){ layoutUndoToastBar(); });
   };
 
   function showPopup(title, message) {
