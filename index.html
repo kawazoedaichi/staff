@@ -667,6 +667,9 @@
     gsiCache: {},
     gsiQueueRunning: false,
     actionLogs: {},
+    fixMap: null,
+    fixDataOk: false,
+    fixUpdatedAt: '',
     excludedMap: {},
     historyPushTimer: null,
     settings: {
@@ -1804,6 +1807,7 @@
 
   // データ同期の入口: 新形式を優先し、無ければ従来形式 (単一 data.js) へフォールバックする。
   window.syncLatestDataJsFromServer = async function(quiet) {
+    loadFixData();
     var ok = await loadChunkedDataFromServer(quiet);
     if (ok) return true;
     return syncLegacyDataJsFromServer(quiet);
@@ -1903,10 +1907,37 @@
     return false;
   };
 
+  // FIXシート（DuoマッチングCSV由来の fix-data.json）を読む。
+  // 電話番号をキーに、対象者の変更日時と就業開始可能日を持つ（2026-12-02 河添の仕様）。
+  async function loadFixData() {
+    try {
+      var r = await fetch('./fix-data.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return false;
+      var j = await r.json();
+      if (!j || typeof j.entries !== 'object' || !j.entries) return false;
+      state.fixMap = j.entries;
+      state.fixDataOk = true;
+      state.fixUpdatedAt = j.generatedAt || '';
+      // 既に候補者を表示している場合は、FIX基準で振り分け直す。
+      if (state.rawCandidates && state.rawCandidates.length) {
+        processCandidates(state.rawCandidates, document.getElementById('dataSourceBadge').textContent);
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function getFixEntry(c) {
+    if (!state.fixMap) return null;
+    var ph = normalizePhone(c && c.phone);
+    if (!ph || ph.length < 9) return null;
+    return state.fixMap[ph] || null;
+  }
+
   async function loadInitialData() {
     // 旧localStorageキャッシュを削除して容量を解放する。
     try { localStorage.removeItem(STORAGE_KEYS.CANDIDATE_CACHE); } catch (e) {}
     // 起動時はサーバーを先に確認。通信失敗時のみIndexedDBを使用する。
+    loadFixData();
     var synced = await syncLatestDataJsFromServer(true);
     if (synced) return;
     var cached = await idbGet(STORAGE_KEYS.CANDIDATE_CACHE);
@@ -2281,14 +2312,44 @@
     // FIX待ちで直近12〜240時間にアテンドした人は、直近の他社応募があっても先にこちらへ入れる。
     // （従来は激アツが最優先で、応募日の古さに引っ張られて未FIX側と被っていた。）
     var isStartUnder30OrEmpty = (daysFromTodayToStart === null || daysFromTodayToStart <= 29);
-    if (isFixWait && isStartUnder30OrEmpty && attendD) {
+    // 3日以内/未FIXの振り分けはFIXシート（DuoマッチングCSV）基準（2026-12-02 河添）:
+    // 対象はシートに載っている電話番号で、日付はアテンド日ではなく変更日時を使う。
+    // 人物の詳細情報は従来どおり元CSV（自社応募データ）から取る。
+    var fixEntry = getFixEntry(c);
+    var fixD = fixEntry ? parseDateSafe(fixEntry.changedAt) : null;
+    if (fixD) {
+      var fixStartD = fixEntry.startDate ? parseDateSafe(fixEntry.startDate) : null;
+      var fixStartOk;
+      if (fixStartD) {
+        var fixStartDayOnly = new Date(fixStartD.getFullYear(), fixStartD.getMonth(), fixStartD.getDate());
+        fixStartOk = Math.round((fixStartDayOnly.getTime() - todayStart.getTime()) / 86400000) <= 29;
+      } else {
+        fixStartOk = isStartUnder30OrEmpty;
+      }
+      if (fixStartOk) {
+        var diffHoursFix = (now.getTime() - fixD.getTime()) / 3600000;
+        if (diffHoursFix >= 12 && diffHoursFix <= 72) return 'within3days';
+        if (diffHoursFix >= 73 && diffHoursFix <= 240) {
+          if (diffHoursFix <= 96) c.fixRecentFlag = true;
+          return 'unfixed';
+        }
+      }
+    } else if (!state.fixDataOk && isFixWait && isStartUnder30OrEmpty && attendD) {
+      // フォールバック: fix-data.json が読み込めなかった時だけ、従来のアテンド日基準を使う。
       var diffHours = (now.getTime() - attendD.getTime()) / 3600000;
       if (diffHours >= 12 && diffHours <= 72) return 'within3days';
       if (diffHours >= 73 && diffHours <= 240) return 'unfixed';
     }
 
     var personAge = getCandidateAge(c);
-    if ((isHotStatus || isUncontacted) && applyAge !== null && applyAge >= 10 && Number.isFinite(personAge) && personAge <= 65 && hasRecentExternalApplication(c)) return 'externalHot';
+    if ((isHotStatus || isUncontacted) && applyAge !== null && applyAge >= 10 && Number.isFinite(personAge) && personAge <= 65 && hasRecentExternalApplication(c)) {
+      // FIXシートで直近4日以内に変更があった人は、激アツではなく未FIXに出す（2026-12-02 河添）。
+      if (fixD) {
+        var fixAgeHours = (now.getTime() - fixD.getTime()) / 3600000;
+        if (fixAgeHours >= 0 && fixAgeHours <= 96) { c.fixRecentFlag = true; return 'unfixed'; }
+      }
+      return 'externalHot';
+    }
 
     if (isUncontacted) {
       if (applyAge !== null && applyAge >= 0 && applyAge <= 7) return 'contactWait7';
@@ -3032,6 +3093,8 @@
   // アプローチ回数（2026-11-23 追加）: 既存エントリ（count無し）は1回として扱う
   function getApproachCount(log) {
     if (!log) return 0;
+    // 接触チェックだけのログ（送信履歴なし）はアプローチ0回として扱う。
+    if (typeof log.count !== 'number' && !log.firstSentAt && !log.lastSentAt) return 0;
     return (typeof log.count === 'number' && log.count > 0) ? log.count : 1;
   }
 
@@ -3066,6 +3129,10 @@
     if (!log) return { isHidden: false, isActed: false, label: '未対応' };
 
     var now = Date.now();
+    if (log.contactedUntil && now < log.contactedUntil) {
+      var remDaysC = Math.ceil((log.contactedUntil - now) / (1000 * 60 * 60 * 24));
+      return { isHidden: true, isActed: true, label: '接触済み（クールダウン残' + remDaysC + '日）' };
+    }
     if (log.cooldownUntil && now < log.cooldownUntil) {
       var remMs = log.cooldownUntil - now;
       var remLabel = remMs >= 24 * 60 * 60 * 1000
@@ -3233,8 +3300,8 @@
   function updateGuideText() {
     var map = {
       contactWait7: { title: '【7日以内応募・未接触】の表示ルール', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から7日以内の方を表示します。' },
-      within3days: { title: '【3日以内・未FIX】の表示ルール', desc: '最終ステータスがFIX待ち、就業開始希望日が29日以内または空欄で、アテンド・接触から12〜72時間の方を表示します。' },
-      unfixed: { title: '【未FIX人材】の表示ルール', desc: '最終ステータスがFIX待ち、就業開始希望日が29日以内または空欄で、アテンド・接触から73〜240時間の方を表示します。' },
+      within3days: { title: '【3日以内・未FIX】の表示ルール', desc: 'FIXシート（Duoのマッチング一覧）に載っている方で、就業開始が29日以内または空欄、シートの変更日時から12〜72時間の方を表示します。' },
+      unfixed: { title: '【未FIX人材】の表示ルール', desc: 'FIXシート（Duoのマッチング一覧）に載っている方で、就業開始が29日以内または空欄、シートの変更日時から73〜240時間の方を表示します。変更日時が直近4日以内の方には「直近接触してるかも」フラグが付き、激アツ対象でもこちらに出ます。' },
       externalHot: { title: '【激アツ再アプローチ】の表示ルール', desc: '自社応募が存在し、自社応募から10日以上経過していて、自社側が掘り起こし対象ステータス（FIX待ち・FIX除外・FIX辞退・辞退・不通・他社決定）または未接触で、他社応募CSVにも電話番号が一致する直近7日以内の応募があり、その応募の就業開始時期が空白または45日以内の方だけを表示します。他社応募だけの方は自社一覧に追加しません。' },
       contactWaitLong: { title: '【未接触人材】の表示ルール', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から8日目以降の方を表示します。' },
       hot: { title: '【掘り起こし】の表示ルール', desc: 'FIX待ち・FIX除外・FIX辞退・辞退・不通・他社決定（自社で内定したことがない方）で、応募から60日以上経過した方を表示します（誘致・アテンドでNGの方、NG理由に懸念がある方、稼働・内定等が決まった方は除きます）。' }
@@ -3361,6 +3428,16 @@
         '<span>本人確定のため永続除外する（全端末共有）</span></label></div>'
       ) : '';
 
+      var contactLog = state.actionLogs[c.personKey];
+      var contactedChecked = !!(contactLog && contactLog.contactedUntil && contactLog.contactedUntil > Date.now());
+      var fixFlagHtml = c.fixRecentFlag ? (
+        '<div class="bg-sky-50 border border-sky-300 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+        '<span class="font-black text-sky-900">🕐 直近接触してるかも（FIXシートで直近4日以内に変更あり）</span>' +
+        '<label class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-sky-400 font-bold text-sky-800 cursor-pointer hover:bg-sky-100">' +
+        '<input type="checkbox" ' + (contactedChecked ? 'checked ' : '') + 'onchange="toggleContacted(' + SQ + escapeHtml(c.personKey) + SQ + ', this.checked)" class="accent-sky-600 w-4 h-4" />' +
+        '<span>接触してる（30日クールダウン）</span></label></div>'
+      ) : '';
+
       return '<div class="' + (act.isActed ? 'bg-gray-50/90 opacity-90' : 'bg-white') + ' rounded-2xl border ' + (c.activeWarning ? 'border-amber-400 ring-2 ring-amber-200' : 'border-gray-200') + ' p-3.5 sm:p-4 shadow-sm hover:shadow-md transition space-y-2.5 sm:space-y-3">' +
         '<div class="flex flex-wrap items-center justify-between gap-2">' +
           '<div class="flex flex-wrap items-center gap-1.5 text-[11px]">' +
@@ -3379,6 +3456,7 @@
           '</div>' +
         '</div>' +
         warnHtml +
+        fixFlagHtml +
         '<div>' +
           '<div class="flex flex-wrap items-baseline gap-2">' +
             '<h3 class="text-base sm:text-lg font-black text-gray-900">' + escapeHtml(c.name || '氏名不明') + '</h3>' +
@@ -3591,6 +3669,23 @@
 
   window.quickMarkDone = function(personKey) { recordSentAction(personKey); };
   window.undoActionLog = function(personKey) { delete state.actionLogs[personKey]; saveActionLogs(); renderList(true); };
+
+  // 「接触してる」チェック（2026-12-02 河添）: 直近接触フラグの人に接触済みを確認したら
+  // 30日クールダウンにする。共有は history.json 経由（saveActionLogs が自動で同期する）。
+  window.toggleContacted = function(personKey, checked) {
+    var log = state.actionLogs[personKey] || {};
+    if (checked) {
+      log.contactedAt = Date.now();
+      log.contactedUntil = Date.now() + 30 * 24 * 60 * 60 * 1000;
+    } else {
+      delete log.contactedAt;
+      delete log.contactedUntil;
+    }
+    if (Object.keys(log).length) state.actionLogs[personKey] = log;
+    else delete state.actionLogs[personKey];
+    saveActionLogs();
+    renderList(true);
+  };
 
   function showExcludeToastBar(c) {
     var bar = document.getElementById('undoToastBar');
