@@ -95,7 +95,7 @@
     <nav class="max-w-7xl mx-auto px-2 sm:px-6 flex overflow-x-auto scrollbar-hide gap-1 sm:gap-4 text-xs sm:text-sm">
       <button type="button" onclick="switchTab('contactWait7')" id="tab-contactWait7" class="tab-active py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span>7日以内応募・未接触</span><span id="badge-contactWait7" class="px-1.5 py-0.2 text-[10px] rounded-full bg-orange-500 text-zinc-950 font-black">0</span></button>
       <button type="button" onclick="switchTab('within3days')" id="tab-within3days" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span>3日以内・未FIX</span><span id="badge-within3days" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
-      <button type="button" onclick="switchTab('unfixed')" id="tab-unfixed" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span>未FIX人材</span><span id="badge-unfixed" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
+      <button type="button" onclick="switchTab('unfixed')" id="tab-unfixed" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span>4日以上未FIX・掘り起こし</span><span id="badge-unfixed" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
       <button type="button" onclick="switchTab('externalHot')" id="tab-externalHot" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span>激アツ再アプローチ</span><span id="badge-externalHot" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
       <button type="button" onclick="switchTab('contactWaitLong')" id="tab-contactWaitLong" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span>未接触人材</span><span id="badge-contactWaitLong" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
       <button type="button" onclick="switchTab('hot')" id="tab-hot" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span>掘り起こし</span><span id="badge-hot" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
@@ -172,7 +172,7 @@
         </div>
 
         <div id="guideBody" class="hidden px-3 py-2 rounded-lg border border-orange-100 text-xs text-gray-600 space-y-1 bg-orange-50/40">
-          <p id="guideTitle" class="font-bold text-orange-700">【3日以内 未FIX人材】の抽出基準</p>
+          <p id="guideTitle" class="font-bold text-orange-700">【3日以内】の抽出基準</p>
           <p id="guideDesc"></p>
         </div>
       </div>
@@ -281,7 +281,7 @@
             <div class="inline-flex rounded-lg bg-white p-0.5 border border-orange-300 shrink-0">
             <button type="button" onclick="setTplEditTab('contactWait7')" id="tplTabBtn_contactWait7" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">7日以内</button>
             <button type="button" onclick="setTplEditTab('within3days')" id="tplTabBtn_within3days" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">3日以内</button>
-            <button type="button" onclick="setTplEditTab('unfixed')" id="tplTabBtn_unfixed" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">未FIX</button>
+            <button type="button" onclick="setTplEditTab('unfixed')" id="tplTabBtn_unfixed" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">4日以上未FIX・掘り起こし</button>
             <button type="button" onclick="setTplEditTab('externalHot')" id="tplTabBtn_externalHot" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">激アツ</button>
             <button type="button" onclick="setTplEditTab('contactWaitLong')" id="tplTabBtn_contactWaitLong" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">未接触</button>
             <button type="button" onclick="setTplEditTab('hot')" id="tplTabBtn_hot" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">掘り起こし</button>
@@ -1199,7 +1199,7 @@
 
   // ===== 打診文テンプレート（タブ別×回数別・サイト別・GitHub共有）2026-11-27 v2 =====
   // 保存先はこのサイト専用の templates.json（自サイトのGitHubリポジトリ）。他サイトとは混ぜない。
-  var TPL_TABS = { contactWait7: '7日以内応募・未接触', within3days: '3日以内・未FIX', unfixed: '未FIX人材', externalHot: '激アツ再アプローチ', contactWaitLong: '未接触人材', hot: '掘り起こし' };
+  var TPL_TABS = { contactWait7: '7日以内応募・未接触', within3days: '3日以内・未FIX', unfixed: '4日以上未FIX・掘り起こし', externalHot: '激アツ再アプローチ', contactWaitLong: '未接触人材', hot: '掘り起こし' };
   var TPL_TAB_KEYS = Object.keys(TPL_TABS);
   var TPL_STEP_KEYS = ['step1', 'step2', 'step3', 'step4'];
   var DEFAULT_TEMPLATES = {
@@ -2312,42 +2312,48 @@
     // FIX待ちで直近12〜240時間にアテンドした人は、直近の他社応募があっても先にこちらへ入れる。
     // （従来は激アツが最優先で、応募日の古さに引っ張られて未FIX側と被っていた。）
     var isStartUnder30OrEmpty = (daysFromTodayToStart === null || daysFromTodayToStart <= 29);
-    // 3日以内/未FIXの振り分けはFIXシート（DuoマッチングCSV）基準（2026-12-02 河添）:
-    // 対象はシートに載っている電話番号で、日付はアテンド日ではなく変更日時を使う。
+    // 3日以内/4日以上未FIX・掘り起こしの振り分け（2026-12-02 河添の再定義）:
+    // 3日以内はアテンド日基準（6〜72時間）、4日以上未FIX・掘り起こしはFIXシートの変更日時基準（73〜240時間）。
     // 人物の詳細情報は従来どおり元CSV（自社応募データ）から取る。
     var fixEntry = getFixEntry(c);
     var fixD = fixEntry ? parseDateSafe(fixEntry.changedAt) : null;
-    if (fixD) {
-      var fixStartD = fixEntry.startDate ? parseDateSafe(fixEntry.startDate) : null;
-      var fixStartOk;
+    // 就業開始ゲートはFIXシートの就業開始可能日を優先し、無ければ元CSVの値を使う。
+    var fixStartOk = isStartUnder30OrEmpty;
+    if (fixEntry && fixEntry.startDate) {
+      var fixStartD = parseDateSafe(fixEntry.startDate);
       if (fixStartD) {
         var fixStartDayOnly = new Date(fixStartD.getFullYear(), fixStartD.getMonth(), fixStartD.getDate());
         fixStartOk = Math.round((fixStartDayOnly.getTime() - todayStart.getTime()) / 86400000) <= 29;
-      } else {
-        fixStartOk = isStartUnder30OrEmpty;
       }
-      if (fixStartOk) {
-        var diffHoursFix = (now.getTime() - fixD.getTime()) / 3600000;
-        if (diffHoursFix >= 12 && diffHoursFix <= 72) return 'within3days';
-        if (diffHoursFix >= 73 && diffHoursFix <= 240) {
-          if (diffHoursFix <= 96) c.fixRecentFlag = true;
+    }
+    // 猿渡・西村・河添・小名坂がアテンドした人は、最終接触から30時間以上たたないと
+    // 3日以内／4日以上未FIX・掘り起こしに出さない（2026-12-02 河添）。
+    var staffContactHide = false;
+    if (['猿渡', '西村', '河添', '小名坂'].some(function(s) { return String(c.staff || '').indexOf(s) !== -1; })) {
+      var contactD = parseDateSafe(c.contactDate);
+      if (contactD && (now.getTime() - contactD.getTime()) / 3600000 < 30) staffContactHide = true;
+    }
+    if (!staffContactHide) {
+      // 3日以内: アテンド日が6〜72時間以内（2026-12-02 河添の再定義）。
+      if ((isFixWait || fixD) && fixStartOk && attendD) {
+        var diffHoursAttend = (now.getTime() - attendD.getTime()) / 3600000;
+        if (diffHoursAttend >= 6 && diffHoursAttend <= 72) return 'within3days';
+      }
+      // 4日以上未FIX・掘り起こし: FIXシートの変更日時から73〜240時間以内。
+      // 変更日時とアテンド日がどちらも240時間以内の人には「新規応募者」フラグを付ける。
+      // （fix-data.json が読み込めなかった時だけ、アテンド日基準にフォールバックする。）
+      var baseD = fixD || (!state.fixDataOk ? attendD : null);
+      if (baseD && fixStartOk) {
+        var diffHoursBase = (now.getTime() - baseD.getTime()) / 3600000;
+        if (diffHoursBase >= 73 && diffHoursBase <= 240) {
+          if (fixD && attendD && (now.getTime() - attendD.getTime()) / 3600000 <= 240) c.fixRecentFlag = true;
           return 'unfixed';
         }
       }
-    } else if (!state.fixDataOk && isFixWait && isStartUnder30OrEmpty && attendD) {
-      // フォールバック: fix-data.json が読み込めなかった時だけ、従来のアテンド日基準を使う。
-      var diffHours = (now.getTime() - attendD.getTime()) / 3600000;
-      if (diffHours >= 12 && diffHours <= 72) return 'within3days';
-      if (diffHours >= 73 && diffHours <= 240) return 'unfixed';
     }
 
     var personAge = getCandidateAge(c);
     if ((isHotStatus || isUncontacted) && applyAge !== null && applyAge >= 10 && Number.isFinite(personAge) && personAge <= 65 && hasRecentExternalApplication(c)) {
-      // FIXシートで直近4日以内に変更があった人は、激アツではなく未FIXに出す（2026-12-02 河添）。
-      if (fixD) {
-        var fixAgeHours = (now.getTime() - fixD.getTime()) / 3600000;
-        if (fixAgeHours >= 0 && fixAgeHours <= 96) { c.fixRecentFlag = true; return 'unfixed'; }
-      }
       return 'externalHot';
     }
 
@@ -2960,7 +2966,7 @@
       ]).join(LF);
     }
 
-    // ① 3日以内 未FIX人材
+    // ① 3日以内
     if (tab === 'within3days') {
       var reason = reasonOverride || SLIDE_REASONS_3DAYS[state.currentReasonIdx % SLIDE_REASONS_3DAYS.length];
       return [
@@ -2989,7 +2995,7 @@
       ].join(LF);
     }
 
-    // ② 未FIX人材
+    // ② 4日以上未FIX・掘り起こし
     if (tab === 'unfixed') {
       return [
         'お世話になっております。', '', '株式会社ビースタイルです。',
@@ -3300,8 +3306,8 @@
   function updateGuideText() {
     var map = {
       contactWait7: { title: '【7日以内応募・未接触】の表示ルール', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から7日以内の方を表示します。' },
-      within3days: { title: '【3日以内・未FIX】の表示ルール', desc: 'FIXシート（Duoのマッチング一覧）に載っている方で、就業開始が29日以内または空欄、シートの変更日時から12〜72時間の方を表示します。' },
-      unfixed: { title: '【未FIX人材】の表示ルール', desc: 'FIXシート（Duoのマッチング一覧）に載っている方で、就業開始が29日以内または空欄、シートの変更日時から73〜240時間の方を表示します。変更日時が直近4日以内の方には「直近接触してるかも」フラグが付き、激アツ対象でもこちらに出ます。' },
+      within3days: { title: '【3日以内・未FIX】の表示ルール', desc: 'アテンド日から6〜72時間以内で、就業開始が29日以内または空欄の方を表示します。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から30時間以上たってから表示します。' },
+      unfixed: { title: '【4日以上未FIX・掘り起こし】の表示ルール', desc: 'FIXシート（Duoのマッチング一覧）に載っている方で、就業開始が29日以内または空欄、シートの変更日時から73〜240時間の方を表示します。変更日時とアテンド日がどちらも240時間以内の方には「新規応募者」フラグが付きます。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から30時間以上たってから表示します。' },
       externalHot: { title: '【激アツ再アプローチ】の表示ルール', desc: '自社応募が存在し、自社応募から10日以上経過していて、自社側が掘り起こし対象ステータス（FIX待ち・FIX除外・FIX辞退・辞退・不通・他社決定）または未接触で、他社応募CSVにも電話番号が一致する直近7日以内の応募があり、その応募の就業開始時期が空白または45日以内の方だけを表示します。他社応募だけの方は自社一覧に追加しません。' },
       contactWaitLong: { title: '【未接触人材】の表示ルール', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から8日目以降の方を表示します。' },
       hot: { title: '【掘り起こし】の表示ルール', desc: 'FIX待ち・FIX除外・FIX辞退・辞退・不通・他社決定（自社で内定したことがない方）で、応募から60日以上経過した方を表示します（誘致・アテンドでNGの方、NG理由に懸念がある方、稼働・内定等が決まった方は除きます）。' }
@@ -3433,7 +3439,7 @@
       var contactedChecked = !!(contactLog && contactLog.contactedUntil && contactLog.contactedUntil > Date.now());
       var fixFlagHtml = c.fixRecentFlag ? (
         '<div class="bg-sky-50 border border-sky-300 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">' +
-        '<span class="font-black text-sky-900">🕐 直近接触してるかも（FIXシートで直近4日以内に変更あり）</span>' +
+        '<span class="font-black text-sky-900">🆕 新規応募者（変更日時・アテンド日とも240時間以内）</span>' +
         '<label class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-sky-400 font-bold text-sky-800 cursor-pointer hover:bg-sky-100">' +
         '<input type="checkbox" ' + (contactedChecked ? 'checked ' : '') + 'onchange="toggleContacted(' + SQ + escapeHtml(c.personKey) + SQ + ', this.checked)" class="accent-sky-600 w-4 h-4" />' +
         '<span>接触してる（30日クールダウン）</span></label></div>'
@@ -3791,7 +3797,7 @@
 
     setMsgMode(defaultMode, true);
 
-    var tabLabelMap = { contactWait7: '7日以内応募・未接触', within3days: '3日以内・未FIX', unfixed: '未FIX人材', externalHot: '激アツ再アプローチ', contactWaitLong: '未接触人材', hot: '掘り起こし' };
+    var tabLabelMap = { contactWait7: '7日以内応募・未接触', within3days: '3日以内・未FIX', unfixed: '4日以上未FIX・掘り起こし', externalHot: '激アツ再アプローチ', contactWaitLong: '未接触人材', hot: '掘り起こし' };
     var tabBadgeEl = document.getElementById('modalTabBadge');
     if (tabBadgeEl) tabBadgeEl.textContent = tabLabelMap[c.assignedTab] || '追客';
     document.getElementById('modalCandidateName').textContent = c.name + '（' + (c.branch || '-') + '）｜アプローチ' + (state.actionLogs[c.personKey] ? getDisplayApproachCount(state.actionLogs[c.personKey]) : 0) + '回';
@@ -4839,7 +4845,7 @@
     var list = getExportTargetList();
     document.getElementById('exportTargetCountBadge').textContent = '対象: ' + list.length + '件';
     var tbody = document.getElementById('exportPreviewBody');
-    var tabNames = { contactWait7: '7日以内応募・未接触', within3days: '3日以内・未FIX', unfixed: '未FIX人材', externalHot: '激アツ再アプローチ', contactWaitLong: '未接触人材', hot: '掘り起こし' };
+    var tabNames = { contactWait7: '7日以内応募・未接触', within3days: '3日以内・未FIX', unfixed: '4日以上未FIX・掘り起こし', externalHot: '激アツ再アプローチ', contactWaitLong: '未接触人材', hot: '掘り起こし' };
     tbody.innerHTML = list.slice(0, 3).map(function(c) {
       var sal = extractSafeSalutation(c);
       var act = getActionState(c);
@@ -4877,7 +4883,7 @@
       ensureDetailsLoaded().then(function() { downloadCsvFromList(list, includeRaw, smsSlimOnly, customLabel); });
       return;
     }
-    var tabNames = { contactWait7: '7日以内応募・未接触', within3days: '3日以内・未FIX', unfixed: '未FIX人材', externalHot: '激アツ再アプローチ', contactWaitLong: '未接触人材', hot: '掘り起こし' };
+    var tabNames = { contactWait7: '7日以内応募・未接触', within3days: '3日以内・未FIX', unfixed: '4日以上未FIX・掘り起こし', externalHot: '激アツ再アプローチ', contactWaitLong: '未接触人材', hot: '掘り起こし' };
     var dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     var areaLabel = state.currentArea === 'kanto' ? '関東' : '全エリア';
     var tabLabel = customLabel || tabNames[state.currentTab] || '追客';
