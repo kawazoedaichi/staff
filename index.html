@@ -3420,6 +3420,7 @@
       '</div>';
 
       var approachLabelText = approachStatusLabel(c);
+      var dispAge = getCandidateAge(c);
       var warnHtml = c.activeWarning ? (
         '<div class="bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">' +
         '<span class="font-black text-amber-900">' + escapeHtml(c.activeWarning) + '</span>' +
@@ -3462,7 +3463,7 @@
             '<h3 class="text-base sm:text-lg font-black text-gray-900">' + escapeHtml(c.name || '氏名不明') + '</h3>' +
             '<button type="button" onclick="copyPersonField(' + SQ + escapeHtml(c.personKey) + SQ + ', ' + SQ + 'name' + SQ + ')" class="px-2 py-0.5 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-[11px] font-bold">コピー</button>' +
             '<span class="text-[11px] px-2 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200 font-bold">宛名: ' + escapeHtml(sal.text) + '</span>' +
-            '<span class="text-xs text-gray-500">' + escapeHtml(c.kana || '') + (c.age ? '（' + c.age + '歳）' : '') + ' ／ ' + escapeHtml(c.address || '住所未登録') + '</span>' +
+            '<span class="text-xs text-gray-500">' + escapeHtml(c.kana || '') + (Number.isFinite(dispAge) ? '（' + dispAge + '歳）' : '') + ' ／ ' + escapeHtml(c.address || '住所未登録') + '</span>' +
             (c.address ? '<button type="button" onclick="copyPersonField(' + SQ + escapeHtml(c.personKey) + SQ + ', ' + SQ + 'address' + SQ + ')" class="px-2 py-0.5 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-[11px] font-bold">コピー</button>' : '') +
           '</div>' +
           '<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">' +
