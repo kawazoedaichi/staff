@@ -148,6 +148,10 @@
             <input type="checkbox" id="filterUnactedOnly" checked onchange="resetPageAndRender()" class="accent-orange-500 w-4 h-4 rounded" />
             <span>未対応のみ表示</span>
           </label>
+          <label class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 cursor-pointer select-none">
+            <input type="checkbox" id="showAllContact" onchange="onShowAllContactToggle()" class="accent-orange-500 w-4 h-4 rounded" />
+            <span>全部表示（最終接触48時間未満も出す）</span>
+          </label>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
@@ -2326,12 +2330,15 @@
         fixStartOk = Math.round((fixStartDayOnly.getTime() - todayStart.getTime()) / 86400000) <= 29;
       }
     }
-    // 猿渡・西村・河添・小名坂がアテンドした人は、最終接触から30時間以上たたないと
-    // 3日以内／4日以上未FIX・掘り起こしに出さない（2026-12-02 河添）。
+    // 猿渡・西村・河添・小名坂がアテンドした人は、最終接触から48時間以上たたないと
+    // 3日以内／4日以上未FIX・掘り起こしに出さない（2026-12-02 河添、48時間化は2026-12-03 河添）。
+    // フィルター欄の「全部表示」チェックがONの間は、この制限を外して全員出す。
+    var showAllContactEl = document.getElementById('showAllContact');
+    var showAllContact = !!(showAllContactEl && showAllContactEl.checked);
     var staffContactHide = false;
-    if (['猿渡', '西村', '河添', '小名坂'].some(function(s) { return String(c.staff || '').indexOf(s) !== -1; })) {
+    if (!showAllContact && ['猿渡', '西村', '河添', '小名坂'].some(function(s) { return String(c.staff || '').indexOf(s) !== -1; })) {
       var contactD = parseDateSafe(c.contactDate);
-      if (contactD && (now.getTime() - contactD.getTime()) / 3600000 < 30) staffContactHide = true;
+      if (contactD && (now.getTime() - contactD.getTime()) / 3600000 < 48) staffContactHide = true;
     }
     if (!staffContactHide) {
       // 3日以内: アテンド日が6〜72時間以内（2026-12-02 河添の再定義）。
@@ -3241,6 +3248,16 @@
     renderList();
   };
 
+  // 「全部表示」チェックの切り替え時は、分類（最終接触48時間ルール）からやり直す。
+  window.onShowAllContactToggle = function() {
+    if (state.mergedCandidates && state.mergedCandidates.length) {
+      state.mergedCandidates.forEach(function(c) { c.assignedTab = classifyCandidateTab(c); });
+      updateTabBadges();
+    }
+    state.displayLimit = PAGE_SIZE;
+    renderList();
+  };
+
   window.onSearchInput = function() {
     state.displayLimit = PAGE_SIZE;
     renderList();
@@ -3306,8 +3323,8 @@
   function updateGuideText() {
     var map = {
       contactWait7: { title: '【7日以内応募・未接触】の表示ルール', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から7日以内の方を表示します。' },
-      within3days: { title: '【3日以内・未FIX】の表示ルール', desc: 'アテンド日から6〜72時間以内で、就業開始が29日以内または空欄の方を表示します。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から30時間以上たってから表示します。' },
-      unfixed: { title: '【4日以上未FIX・掘り起こし】の表示ルール', desc: 'FIXシート（Duoのマッチング一覧）に載っている方で、就業開始が29日以内または空欄、シートの変更日時から73〜240時間の方を表示します。変更日時とアテンド日がどちらも240時間以内の方には「新規応募者」フラグが付きます。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から30時間以上たってから表示します。' },
+      within3days: { title: '【3日以内・未FIX】の表示ルール', desc: 'アテンド日から6〜72時間以内で、就業開始が29日以内または空欄の方を表示します。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から48時間以上たってから表示します（フィルター欄の「全部表示」チェックで制限を外せます）。' },
+      unfixed: { title: '【4日以上未FIX・掘り起こし】の表示ルール', desc: 'FIXシート（Duoのマッチング一覧）に載っている方で、就業開始が29日以内または空欄、シートの変更日時から73〜240時間の方を表示します。変更日時とアテンド日がどちらも240時間以内の方には「新規応募者」フラグが付きます。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から48時間以上たってから表示します（フィルター欄の「全部表示」チェックで制限を外せます）。' },
       externalHot: { title: '【激アツ再アプローチ】の表示ルール', desc: '自社応募が存在し、自社応募から10日以上経過していて、自社側が掘り起こし対象ステータス（FIX待ち・FIX除外・FIX辞退・辞退・不通・他社決定）または未接触で、他社応募CSVにも電話番号が一致する直近7日以内の応募があり、その応募の就業開始時期が空白または45日以内の方だけを表示します。他社応募だけの方は自社一覧に追加しません。' },
       contactWaitLong: { title: '【未接触人材】の表示ルール', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から8日目以降の方を表示します。' },
       hot: { title: '【掘り起こし】の表示ルール', desc: 'FIX待ち・FIX除外・FIX辞退・辞退・不通・他社決定（自社で内定したことがない方）で、応募から60日以上経過した方を表示します（誘致・アテンドでNGの方、NG理由に懸念がある方、稼働・内定等が決まった方は除きます）。' }
