@@ -3463,7 +3463,16 @@
         '<span class="font-black text-sky-900">🆕 新規応募者（変更日時・アテンド日とも240時間以内）</span>' +
         '<label class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-sky-400 font-bold text-sky-800 cursor-pointer hover:bg-sky-100">' +
         '<input type="checkbox" ' + (contactedChecked ? 'checked ' : '') + 'onchange="toggleContacted(' + SQ + escapeHtml(c.personKey) + SQ + ', this.checked)" class="accent-sky-600 w-4 h-4" />' +
-        '<span>接触してる（30日クールダウン）</span></label></div>'
+        '<span>表示不要（30日クールダウン）</span></label></div>'
+      ) : '';
+
+      // 「表示不要（30日クールダウン）」チェックを、3日以内／4日以上未FIX／激アツ／未接触／掘り起こしの
+      // 全カードに付ける（2026-12-03 河添）。新規応募者フラグ付きカードは上のフラグ帯内に同じチェックがあるため除く。
+      var hideCheckHtml = (!c.fixRecentFlag && ['within3days', 'unfixed', 'externalHot', 'contactWaitLong', 'hot'].indexOf(c.assignedTab) !== -1) ? (
+        '<div class="bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 flex flex-wrap items-center justify-end gap-2 text-xs">' +
+        '<label class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-gray-400 font-bold text-gray-700 cursor-pointer hover:bg-gray-100">' +
+        '<input type="checkbox" ' + (contactedChecked ? 'checked ' : '') + 'onchange="toggleContacted(' + SQ + escapeHtml(c.personKey) + SQ + ', this.checked)" class="accent-sky-600 w-4 h-4" />' +
+        '<span>表示不要（30日クールダウン）</span></label></div>'
       ) : '';
 
       return '<div class="' + (act.isActed ? 'bg-gray-50/90 opacity-90' : 'bg-white') + ' rounded-2xl border ' + (c.activeWarning ? 'border-amber-400 ring-2 ring-amber-200' : 'border-gray-200') + ' p-3.5 sm:p-4 shadow-sm hover:shadow-md transition space-y-2.5 sm:space-y-3">' +
@@ -3485,6 +3494,7 @@
         '</div>' +
         warnHtml +
         fixFlagHtml +
+        hideCheckHtml +
         '<div>' +
           '<div class="flex flex-wrap items-baseline gap-2">' +
             '<h3 class="text-base sm:text-lg font-black text-gray-900">' + escapeHtml(c.name || '氏名不明') + '</h3>' +
@@ -3698,8 +3708,9 @@
   window.quickMarkDone = function(personKey) { recordSentAction(personKey); };
   window.undoActionLog = function(personKey) { delete state.actionLogs[personKey]; saveActionLogs(); renderList(true); };
 
-  // 「接触してる」チェック（2026-12-02 河添）: 直近接触フラグの人に接触済みを確認したら
-  // 30日クールダウンにする。共有は history.json 経由（saveActionLogs が自動で同期する）。
+  // 「表示不要（30日クールダウン）」チェック（2026-12-02 河添、当初は新規応募者フラグ内の「接触してる」。
+  // 2026-12-03 河添の指示で文言を「表示不要」に変更し、3日以内／4日以上未FIX／激アツ／未接触／掘り起こしの全カードに設置）。
+  // チェックすると30日クールダウン（全タブ非表示）。共有は history.json 経由（saveActionLogs が自動で同期する）。
   window.toggleContacted = function(personKey, checked) {
     var log = state.actionLogs[personKey] || {};
     if (checked) {
