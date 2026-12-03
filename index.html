@@ -1097,11 +1097,11 @@
             if (!lItem || (rItem.lastSentAt || 0) >= (lItem.lastSentAt || 0)) {
               mergedLogs[k] = rItem;
             }
-            // アプローチ回数は巻き戻さない（両側にある場合は大きい方を残す）
+            // アプローチ回数はグループ別に巻き戻さない（グループごとに大きい方を残す。2026-12-04 タブ別管理）
             if (lItem && mergedLogs[k]) {
-              var maxCount = Math.max(getApproachCount(rItem), getApproachCount(lItem));
-              if (getApproachCount(mergedLogs[k]) !== maxCount) {
-                mergedLogs[k] = Object.assign({}, mergedLogs[k], { count: maxCount });
+              var mergedByGroup = mergeByGroup(rItem, lItem);
+              if (Object.keys(mergedByGroup).length) {
+                mergedLogs[k] = Object.assign({}, mergedLogs[k], { byGroup: mergedByGroup });
               }
             }
           });
@@ -1160,9 +1160,10 @@
             Object.keys(remoteJson.actionLogs).forEach(function(k) {
               if (!state.actionLogs[k]) {
                 state.actionLogs[k] = remoteJson.actionLogs[k];
-              } else if (getApproachCount(remoteJson.actionLogs[k]) > getApproachCount(state.actionLogs[k])) {
-                // アプローチ回数は巻き戻さない
-                state.actionLogs[k].count = getApproachCount(remoteJson.actionLogs[k]);
+              } else {
+                // アプローチ回数はグループ別に巻き戻さない（2026-12-04 タブ別管理）
+                var syncByGroup = mergeByGroup(remoteJson.actionLogs[k], state.actionLogs[k]);
+                if (Object.keys(syncByGroup).length) state.actionLogs[k].byGroup = syncByGroup;
               }
             });
           }
@@ -1243,17 +1244,18 @@
     return out;
   }
 
-  // 次に使うテンプレの段（アプローチ回数+1、最大4）
+  // 次に使うテンプレの段（そのタブグループのアプローチ回数+1、最大4）
   function approachNextStep(c) {
     var log = state.actionLogs[c.personKey];
-    var n = log ? getDisplayApproachCount(log) : 0;
+    var n = log ? getDisplayApproachCount(log, approachGroupOf(c.assignedTab)) : 0;
     return Math.min(n + 1, 4);
   }
   // モーダルを開いたときのデフォルトの段。
   // 7日以内未接触: 回数+1の段。 他タブ: 1回目=求人打診(0)／2回目=短文(2)／3回目以降=角度変更(3,4)
+  // 回数はタブグループ単位（3日以内と4日以上は同じ管理。2026-12-04 河添）。
   function defaultModalStep(c) {
     var log = state.actionLogs[c.personKey];
-    var n = log ? getDisplayApproachCount(log) : 0;
+    var n = log ? getDisplayApproachCount(log, approachGroupOf(c.assignedTab)) : 0;
     if (c.assignedTab === 'contactWait7') return Math.min(n + 1, 4);
     if (n <= 0) return 0;
     if (n === 1) return 2;
@@ -1261,11 +1263,11 @@
   }
 
 
-  // カード用カウントステータス
+  // カード用カウントステータス（そのタブグループの回数で表示）
   function approachStatusLabel(c) {
     var log = state.actionLogs[c.personKey];
     if (!log) return '未打診';
-    var n = getDisplayApproachCount(log);
+    var n = getDisplayApproachCount(log, approachGroupOf(c.assignedTab));
     if (n <= 0) return '未打診';
     return n >= 4 ? '打診4回以上済' : '打診' + n + '回済';
   }
@@ -3104,35 +3106,101 @@
     return 30 * 24 * 60 * 60 * 1000;
   }
 
-  // アプローチ回数（2026-11-23 追加）: 既存エントリ（count無し）は1回として扱う
-  function getApproachCount(log) {
+  // アプローチ回数の管理単位（2026-12-04 河添）: 「何回目」はタブごとに記録する。
+  // ただし3日以内（within3days）と4日以上未FIX（unfixed）は同じ管理（グループ 'fix'）。
+  // 例: 7日以内で3回打診した人がアテンドして3日以内へ移っても、fixグループでは0回から始まる。
+  function approachGroupOf(tab) {
+    if (tab === 'within3days' || tab === 'unfixed') return 'fix';
+    return tab || '';
+  }
+
+  // 旧形式（byGroup無し）の全体カウント（2026-11-23 追加）: 既存エントリ（count無し）は1回として扱う
+  function legacyApproachCount(log) {
     if (!log) return 0;
     // 接触チェックだけのログ（送信履歴なし）はアプローチ0回として扱う。
     if (typeof log.count !== 'number' && !log.firstSentAt && !log.lastSentAt) return 0;
     return (typeof log.count === 'number' && log.count > 0) ? log.count : 1;
   }
 
+  // ログから指定グループのエントリ {count, firstSentAt, lastSentAt, cooldownUntil} を返す。
+  // 旧形式のログは、最後に送信したタブ（log.tab）のグループに旧カウントを寄せて読む（移行措置）。
+  function groupEntryOf(log, group) {
+    if (!log || !group) return null;
+    if (log.byGroup && log.byGroup[group]) return log.byGroup[group];
+    if (!log.byGroup && approachGroupOf(log.tab) === group) {
+      var n = legacyApproachCount(log);
+      if (n > 0) return { count: n, firstSentAt: log.firstSentAt || 0, lastSentAt: log.lastSentAt || 0, cooldownUntil: log.cooldownUntil || 0 };
+    }
+    return null;
+  }
+
+  // ログの全グループ分のエントリを {グループ: エントリ} で返す（旧形式は寄せて変換）。
+  function allGroupEntries(log) {
+    var out = {};
+    if (!log) return out;
+    if (log.byGroup) {
+      Object.keys(log.byGroup).forEach(function(g) { out[g] = log.byGroup[g]; });
+    } else if (log.tab) {
+      var g = approachGroupOf(log.tab);
+      var e = groupEntryOf(log, g);
+      if (e) out[g] = e;
+    }
+    return out;
+  }
+
+  // 2つのログのグループ別回数を「巻き戻さない」マージした byGroup を返す（端末間同期用）。
+  function mergeByGroup(a, b) {
+    var out = {};
+    [a, b].forEach(function(log) {
+      var entries = allGroupEntries(log);
+      Object.keys(entries).forEach(function(g) {
+        var cur = out[g], inc = entries[g];
+        if (!cur || (inc.count || 0) > (cur.count || 0) || ((inc.count || 0) === (cur.count || 0) && (inc.lastSentAt || 0) > (cur.lastSentAt || 0))) out[g] = inc;
+      });
+    });
+    return out;
+  }
+
+  // アプローチ回数。group を渡すとそのグループの回数、省略時は旧形式の全体カウント。
+  function getApproachCount(log, group) {
+    if (!log) return 0;
+    if (group) {
+      var e = groupEntryOf(log, group);
+      return e ? (e.count || 0) : 0;
+    }
+    return legacyApproachCount(log);
+  }
+
   // 打診サイクルのリセット（2026-11-27 河添）: 4回打診したら通常のクールダウン（30日タブは30日）に入り、
-  // 次に上がってくる時は0回・未対応として再浮上する（次の打診は1回目から）。
-  function isCycleReset(log) {
+  // 次に上がってくる時は0回・未対応として再浮上する（次の打診は1回目から）。2026-12-04からグループ単位で判定する。
+  function isCycleReset(log, group) {
     if (!log || log.status === 'done') return false;
+    if (group) {
+      var e = groupEntryOf(log, group);
+      if (!e || (e.count || 0) < 4) return false;
+      var gSentAt = e.lastSentAt || e.firstSentAt || 0;
+      var gUntil = e.cooldownUntil || (gSentAt + 30 * 24 * 60 * 60 * 1000);
+      return Date.now() >= gUntil;
+    }
     if (getApproachCount(log) < 4) return false;
     var sentAt = log.lastSentAt || log.firstSentAt || 0;
     var until = log.cooldownUntil || (sentAt + 30 * 24 * 60 * 60 * 1000);
     return Date.now() >= until;
   }
   // 表示・文面判定に使う実効アプローチ回数（リセット後は0）
-  function getDisplayApproachCount(log) {
+  function getDisplayApproachCount(log, group) {
     if (!log) return 0;
-    return isCycleReset(log) ? 0 : getApproachCount(log);
+    return isCycleReset(log, group) ? 0 : getApproachCount(log, group);
   }
 
   function formatApproachLabel(c, withDate) {
     var log = state.actionLogs[c.personKey];
     if (!log) return '';
-    var s = 'アプローチ' + getDisplayApproachCount(log) + '回';
+    var group = approachGroupOf(c.assignedTab);
+    var s = 'アプローチ' + getDisplayApproachCount(log, group) + '回';
     if (withDate) {
-      var ts = log.lastSentAt || log.firstSentAt;
+      var e = groupEntryOf(log, group);
+      var ts = (e && (e.lastSentAt || e.firstSentAt)) || log.lastSentAt || log.firstSentAt;
       if (ts) s += '（最終：' + new Date(ts).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '）';
     }
     return s;
@@ -3228,8 +3296,8 @@
       return true;
     }).sort(function(a, b) {
       // デフォルト表示順: アプローチ回数が少ない順（未連絡=0回が先頭。同数は従来順を維持）
-      var ca = state.actionLogs[a.personKey] ? getDisplayApproachCount(state.actionLogs[a.personKey]) : 0;
-      var cb = state.actionLogs[b.personKey] ? getDisplayApproachCount(state.actionLogs[b.personKey]) : 0;
+      var ca = state.actionLogs[a.personKey] ? getDisplayApproachCount(state.actionLogs[a.personKey], approachGroupOf(a.assignedTab)) : 0;
+      var cb = state.actionLogs[b.personKey] ? getDisplayApproachCount(state.actionLogs[b.personKey], approachGroupOf(b.assignedTab)) : 0;
       return ca - cb;
     });
   }
@@ -3697,9 +3765,16 @@
     state.lastUndoKey = personKey;
     state.lastUndoPrevLog = prev ? Object.assign({}, prev) : null;
 
-    var prevCount = prev ? getDisplayApproachCount(prev) : 0;
+    // 回数はタブグループ単位で数える（2026-12-04 河添）。3日以内と4日以上は同じグループ 'fix'。
+    var group = approachGroupOf(c.assignedTab);
+    var prevCount = prev ? getDisplayApproachCount(prev, group) : 0;
+    var prevEntry = prev ? groupEntryOf(prev, group) : null;
+    var cdUntil = now + cooldownMsForTab(c.assignedTab);
+    // 他グループの記録はそのまま引き継ぐ（旧形式のログは送信タブのグループへ寄せて取り込む）
+    var newByGroup = prev ? allGroupEntries(prev) : {};
+    newByGroup[group] = { count: prevCount + 1, firstSentAt: prevCount > 0 ? ((prevEntry && prevEntry.firstSentAt) || now) : now, lastSentAt: now, cooldownUntil: cdUntil };
     // クールダウンは従来どおりタブ別（30日タブは30日）。4回済みの人は次に上がってくる時に実効回数が0になる（2026-11-27 河添）
-    state.actionLogs[personKey] = { status: 'cooldown', firstSentAt: prevCount > 0 ? ((prev && prev.firstSentAt) || now) : now, lastSentAt: now, cooldownUntil: now + cooldownMsForTab(c.assignedTab), tab: c.assignedTab, count: prevCount + 1 };
+    state.actionLogs[personKey] = { status: 'cooldown', firstSentAt: prevCount > 0 ? ((prev && prev.firstSentAt) || now) : now, lastSentAt: now, cooldownUntil: cdUntil, tab: c.assignedTab, count: prevCount + 1, byGroup: newByGroup };
     saveActionLogs();
     renderList(true);
     showUndoToastBar(c);
@@ -3832,7 +3907,7 @@
     var tabLabelMap = { contactWait7: '7日以内応募・未接触', within3days: '3日以内・未FIX', unfixed: '4日以上未FIX・掘り起こし', externalHot: '激アツ再アプローチ', contactWaitLong: '未接触人材', hot: '掘り起こし' };
     var tabBadgeEl = document.getElementById('modalTabBadge');
     if (tabBadgeEl) tabBadgeEl.textContent = tabLabelMap[c.assignedTab] || '追客';
-    document.getElementById('modalCandidateName').textContent = c.name + '（' + (c.branch || '-') + '）｜アプローチ' + (state.actionLogs[c.personKey] ? getDisplayApproachCount(state.actionLogs[c.personKey]) : 0) + '回';
+    document.getElementById('modalCandidateName').textContent = c.name + '（' + (c.branch || '-') + '）｜アプローチ' + (state.actionLogs[c.personKey] ? getDisplayApproachCount(state.actionLogs[c.personKey], approachGroupOf(c.assignedTab)) : 0) + '回';
     var salApproach = formatApproachLabel(c, true);
     document.getElementById('modalSalutationInfo').textContent = (salApproach ? salApproach + '｜' : '') + (state.modalTemplateStep === 0 ? '1回目は求人打診' : '次は' + state.modalTemplateStep + '回目テンプレ');
 
