@@ -145,7 +145,7 @@
             <span>接触待ち：応募8〜44日を非表示</span>
           </label>
           <label class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-orange-200 bg-orange-50/70 text-xs font-bold text-gray-800 cursor-pointer select-none">
-            <input type="checkbox" id="filterUnactedOnly" checked onchange="resetPageAndRender()" class="accent-orange-500 w-4 h-4 rounded" />
+            <input type="checkbox" id="filterUnactedOnly" onchange="resetPageAndRender()" class="accent-orange-500 w-4 h-4 rounded" />
             <span>未対応のみ表示</span>
           </label>
           <label class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 cursor-pointer select-none">
@@ -1500,7 +1500,8 @@
     var elTk = document.getElementById('ghTokenInput');
     if (elTk) elTk.value = state.settings.ghToken || '';
     var elUnacted = document.getElementById('filterUnactedOnly');
-    if (elUnacted) elUnacted.checked = true;
+    // 7日以内タブでは「未対応のみ表示」をデフォルトOFF（全部表示）にする（2026-12-03 河添）。
+    if (elUnacted) elUnacted.checked = (state.currentTab !== 'contactWait7');
   }
 
   function saveActionLogs() {
@@ -3289,6 +3290,9 @@
   window.switchTab = function(tabId) {
     state.currentTab = tabId;
     state.displayLimit = PAGE_SIZE;
+    // 7日以内タブでは「未対応のみ表示」をデフォルトOFF（全部表示）にし、他のタブではONに戻す（2026-12-03 河添）。
+    var unactedEl = document.getElementById('filterUnactedOnly');
+    if (unactedEl) unactedEl.checked = (tabId !== 'contactWait7');
     ['contactWait7', 'within3days', 'unfixed', 'externalHot', 'contactWaitLong', 'hot'].forEach(function(t) {
       var btn = document.getElementById('tab-' + t);
       var badge = document.getElementById('badge-' + t);
@@ -3322,7 +3326,7 @@
 
   function updateGuideText() {
     var map = {
-      contactWait7: { title: '【7日以内応募・未接触】の表示ルール', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から7日以内の方を表示します。' },
+      contactWait7: { title: '【7日以内応募・未接触】の表示ルール', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から7日以内の方を表示します。このタブでは「未対応のみ表示」がデフォルトOFF（全部表示）です。' },
       within3days: { title: '【3日以内・未FIX】の表示ルール', desc: 'アテンド日から6〜72時間以内で、就業開始が29日以内または空欄の方を表示します。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から48時間以上たってから表示します（フィルター欄の「全部表示」チェックで制限を外せます）。' },
       unfixed: { title: '【4日以上未FIX・掘り起こし】の表示ルール', desc: 'FIXシート（Duoのマッチング一覧）に載っている方で、就業開始が29日以内または空欄、シートの変更日時から73〜240時間の方を表示します。変更日時とアテンド日がどちらも240時間以内の方には「新規応募者」フラグが付きます。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から48時間以上たってから表示します（フィルター欄の「全部表示」チェックで制限を外せます）。' },
       externalHot: { title: '【激アツ再アプローチ】の表示ルール', desc: '自社応募が存在し、自社応募から10日以上経過していて、自社側が掘り起こし対象ステータス（FIX待ち・FIX除外・FIX辞退・辞退・不通・他社決定）または未接触で、他社応募CSVにも電話番号が一致する直近7日以内の応募があり、その応募の就業開始時期が空白または45日以内の方だけを表示します。他社応募だけの方は自社一覧に追加しません。' },
