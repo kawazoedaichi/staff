@@ -150,7 +150,7 @@
           </label>
           <label class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 cursor-pointer select-none">
             <input type="checkbox" id="showAllContact" onchange="onShowAllContactToggle()" class="accent-orange-500 w-4 h-4 rounded" />
-            <span>全部表示（最終接触48時間未満も出す）</span>
+            <span>全部表示（最終接触から営業日48時間未満も出す）</span>
           </label>
         </div>
 
@@ -2288,6 +2288,31 @@
     return (now.getTime() - applyD.getTime()) / 86400000 >= 60;
   }
 
+  // 営業日ベースの経過時間（土日祝の時間は数えない）。48時間ルール用。
+  var JP_HOLIDAY_SET = {};
+  ["2026-01-01", "2026-01-12", "2026-02-11", "2026-02-23", "2026-03-20", "2026-04-29", "2026-05-03", "2026-05-04", "2026-05-05", "2026-05-06", "2026-07-20", "2026-08-11", "2026-09-21", "2026-09-22", "2026-09-23", "2026-10-12", "2026-11-03", "2026-11-23", "2027-01-01", "2027-01-11", "2027-02-11", "2027-02-23", "2027-03-21", "2027-03-22", "2027-04-29", "2027-05-03", "2027-05-04", "2027-05-05", "2027-07-19", "2027-08-11", "2027-09-20", "2027-09-23", "2027-10-11", "2027-11-03", "2027-11-23"].forEach(function(d) { JP_HOLIDAY_SET[d] = true; });
+  function isBusinessDay(d) {
+    var w = d.getDay();
+    if (w === 0 || w === 6) return false;
+    var key = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    return !JP_HOLIDAY_SET[key];
+  }
+  function businessHoursBetween(from, to) {
+    if (!from || !to || to <= from) return 0;
+    var total = 0;
+    var cur = new Date(from.getTime());
+    while (cur < to) {
+      var dayEnd = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1);
+      var segEnd = dayEnd < to ? dayEnd : to;
+      if (isBusinessDay(cur)) total += (segEnd - cur) / 3600000;
+      cur = segEnd;
+    }
+    return total;
+  }
+  function within48BusinessHours(from, to) {
+    return !!from && businessHoursBetween(from, to) < 48;
+  }
+
   function classifyCandidateTab(c) {
     var now = new Date();
     var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -2345,12 +2370,12 @@
     var staffContactHide = false;
     var contactD = parseDateSafe(c.contactDate);
     if (!showAllContact && ['猿渡', '西村', '河添', '小名坂'].some(function(s) { return String(c.staff || '').indexOf(s) !== -1; })) {
-      if (contactD && (now.getTime() - contactD.getTime()) / 3600000 < 48) staffContactHide = true;
+      if (within48BusinessHours(contactD, now)) staffContactHide = true;
     }
     // 激アツ・掘り起こし限定: アテンド者が猿渡の人は、最終接触から48時間以内は出さない。
     var saruwatariHide = false;
     if (!showAllContact && String(c.staff || '').indexOf('猿渡') !== -1) {
-      if (contactD && (now.getTime() - contactD.getTime()) / 3600000 < 48) saruwatariHide = true;
+      if (within48BusinessHours(contactD, now)) saruwatariHide = true;
     }
 
     // 自動除外から掘り起こしへ復活した人は、他のタブには出さず掘り起こしに固定する。
@@ -3558,8 +3583,8 @@
   function updateGuideText() {
     var map = {
       contactWait7: { title: '【7日以内応募・未接触】の表示ルール', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から7日以内の方を表示します。このタブでは「未対応のみ表示」がデフォルトOFF（全部表示）です。' },
-      within3days: { title: '【3日以内・未FIX】の表示ルール', desc: 'アテンド日から6〜72時間以内で、就業開始が29日以内または空欄の方を表示します。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から48時間以上たってから表示します（フィルター欄の「全部表示」チェックで制限を外せます）。' },
-      unfixed: { title: '【4日以上未FIX・掘り起こし】の表示ルール', desc: 'FIXシート（Duoのマッチング一覧）に載っている方で、就業開始が29日以内または空欄、シートの変更日時から73〜240時間の方を表示します。変更日時とアテンド日がどちらも240時間以内の方には「新規応募者」フラグが付きます。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から48時間以上たってから表示します（フィルター欄の「全部表示」チェックで制限を外せます）。' },
+      within3days: { title: '【3日以内・未FIX】の表示ルール', desc: 'アテンド日から6〜72時間以内で、就業開始が29日以内または空欄の方を表示します。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から営業日で48時間以上たってから表示します（フィルター欄の「全部表示」チェックで制限を外せます）。' },
+      unfixed: { title: '【4日以上未FIX・掘り起こし】の表示ルール', desc: 'FIXシート（Duoのマッチング一覧）に載っている方で、就業開始が29日以内または空欄、シートの変更日時から73〜240時間の方を表示します。変更日時とアテンド日がどちらも240時間以内の方には「新規応募者」フラグが付きます。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から営業日で48時間以上たってから表示します（フィルター欄の「全部表示」チェックで制限を外せます）。' },
       externalHot: { title: '【激アツ再アプローチ】の表示ルール', desc: '自社応募が存在し、自社応募から10日以上経過していて、自社側が掘り起こし対象ステータス（FIX待ち・FIX除外・FIX辞退・辞退・不通・他社決定）または未接触で、他社応募CSVにも電話番号が一致する直近7日以内の応募があり、その応募の就業開始時期が空白または45日以内の方だけを表示します。他社応募だけの方は自社一覧に追加しません。' },
       contactWaitLong: { title: '【未接触人材】の表示ルール', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から8日目以降の方を表示します。' },
       hot: { title: '【掘り起こし】の表示ルール', desc: 'FIX待ち・FIX除外・FIX辞退・辞退・不通・他社決定（自社で内定したことがない方）で、応募から60日以上経過した方を表示します（誘致・アテンドでNGの方、NG理由に懸念がある方、稼働・内定等が決まった方は除きます）。' }
