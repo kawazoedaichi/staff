@@ -2314,8 +2314,6 @@
     // 掘り起こし・激アツの入口になるステータス（河添の定義 2026-11-23 v2）。
     var isHotStatus = isFixWait || isFixExcluded || isResigned || isUnreachable || isOtherCompanyDecided;
 
-    // 自動除外から掘り起こしへ復活した人は、他のタブには出さず掘り起こしに固定する。
-    if (c.hotRevival) return 'hot';
 
     // 他社で直近7日以内に応募し、自社側が掘り起こし対象ステータスまたは未接触の人を抽出。
     // ただし自社応募から10日以上経過した人だけを対象にする（河添の指示 2026-11-23 v2）。
@@ -2345,10 +2343,18 @@
     var showAllContactEl = document.getElementById('showAllContact');
     var showAllContact = !!(showAllContactEl && showAllContactEl.checked);
     var staffContactHide = false;
+    var contactD = parseDateSafe(c.contactDate);
     if (!showAllContact && ['猿渡', '西村', '河添', '小名坂'].some(function(s) { return String(c.staff || '').indexOf(s) !== -1; })) {
-      var contactD = parseDateSafe(c.contactDate);
       if (contactD && (now.getTime() - contactD.getTime()) / 3600000 < 48) staffContactHide = true;
     }
+    // 激アツ・掘り起こし限定: アテンド者が猿渡の人は、最終接触から48時間以内は出さない。
+    var saruwatariHide = false;
+    if (!showAllContact && String(c.staff || '').indexOf('猿渡') !== -1) {
+      if (contactD && (now.getTime() - contactD.getTime()) / 3600000 < 48) saruwatariHide = true;
+    }
+
+    // 自動除外から掘り起こしへ復活した人は、他のタブには出さず掘り起こしに固定する。
+    if (c.hotRevival) return saruwatariHide ? 'excluded_other' : 'hot';
     if (!staffContactHide) {
       // 3日以内: アテンド日が6〜72時間以内（2026-12-02 河添の再定義）。
       if ((isFixWait || fixD) && fixStartOk && attendD) {
@@ -2369,7 +2375,7 @@
     }
 
     var personAge = getCandidateAge(c);
-    if ((isHotStatus || isUncontacted) && applyAge !== null && applyAge >= 10 && Number.isFinite(personAge) && personAge <= 65 && hasRecentExternalApplication(c)) {
+    if (!saruwatariHide && (isHotStatus || isUncontacted) && applyAge !== null && applyAge >= 10 && Number.isFinite(personAge) && personAge <= 65 && hasRecentExternalApplication(c)) {
       return 'externalHot';
     }
 
@@ -2383,7 +2389,7 @@
     // 掘り起こし＝自社で内定が決まったことがない人へのアプローチ（河添の定義 2026-11-23 v2）。
     // 対象・除外・日数条件の実体は isHotEligibleRecord に一本化
     // （自動除外された人の復活判定と同一条件にするため）。
-    if (isHotEligibleRecord(c)) return 'hot';
+    if (!saruwatariHide && isHotEligibleRecord(c)) return 'hot';
     return 'excluded_other';
   }
 
