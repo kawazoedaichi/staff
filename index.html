@@ -5681,6 +5681,7 @@ header nav button span:first-child{overflow-wrap:anywhere}
 // 分類・案件選定・文面生成のロジックには触れない（生成済み文面の行操作のみ）。
 (function () {
   'use strict';
+  var SUB_BADGE = /^(最終ステータス:|同じ人の応募|ID:)/;
   function tierBadges(root) {
     (root || document).querySelectorAll('#candidateList > div > div:first-child span').forEach(function (s) {
       if (SUB_BADGE.test(s.textContent.trim())) s.classList.add('proto-badge-sub');
