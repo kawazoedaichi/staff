@@ -34,6 +34,86 @@
     .tab-inactive { border-bottom: 3px solid transparent; color: #9ca3af; }
     .tab-inactive:hover { color: #e5e7eb; }
     .modal-backdrop { background-color: rgba(17, 24, 39, 0.72); backdrop-filter: blur(2px); }
+/* 表示層のみ。分類・選定・文面生成には触れない。 */
+:root{
+  --proto-green:#009944; --proto-green-dark:#007a36; --proto-ink:#1a1a1a;
+  --proto-muted:#6b7280; --proto-line:#e3e6e3; --proto-bg:#f4f6f4; --proto-amber:#f59e0b;
+}
+body{background:var(--proto-bg)!important;color:var(--proto-ink);font-size:15px}
+header{background:#fff!important;color:var(--proto-ink)!important;border-bottom:3px solid var(--proto-green)!important;box-shadow:0 1px 6px rgba(0,0,0,.08)!important}
+header h1{font-size:18px!important;color:var(--proto-ink)}
+#dataSourceBadge{display:inline-block!important;background:#e8f6ee!important;color:var(--proto-green-dark)!important;border-color:#bfe6cf!important;font-size:12px!important}
+#historySyncBadge{background:#fff7e6!important;color:#92600a!important;border-color:#f3d9a4!important;font-size:12px!important}
+/* タブ: 横スクロール見切れを解消し全6タブを常時表示 */
+header nav{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px!important;overflow:visible!important;padding-bottom:8px}
+@media(min-width:768px){header nav{grid-template-columns:repeat(6,1fr)}}
+header nav button{min-height:52px;justify-content:center;white-space:normal!important;text-align:center;
+  border:1.5px solid var(--proto-line)!important;border-radius:12px;background:#fff;color:#374151!important;
+  font-size:12.5px;line-height:1.3;padding:6px 4px!important}
+header nav button.tab-active{background:var(--proto-green)!important;color:#fff!important;border-color:var(--proto-green)!important;font-weight:900}
+header nav button span[id^="badge-"]{font-size:13px!important;padding:1px 8px!important;background:#eef2ee!important;color:var(--proto-green-dark)!important}
+header nav button.tab-active span[id^="badge-"]{background:#fff!important;color:var(--proto-green-dark)!important}
+/* カード: SUUMO風の白カード＋階層化 */
+#candidateList>div{background:#fff;border:1px solid var(--proto-line)!important;border-radius:16px!important;
+  box-shadow:0 2px 8px rgba(20,40,25,.07);padding:16px!important}
+#candidateList h3{font-size:20px!important;letter-spacing:.01em}
+#candidateList{font-size:14px}
+#candidateList .text-xs{font-size:13.5px!important}
+#candidateList button,#candidateList a{min-height:40px}
+#candidateList>div>div:first-child span{font-size:12.5px!important;padding:3px 9px!important;border-radius:999px!important}
+.proto-badge-sub{opacity:.55;font-weight:500!important;font-size:11.5px!important}
+.section-band{display:flex;align-items:center;gap:8px;color:#fff;font-weight:900;font-size:15px;
+  padding:8px 12px;border-radius:10px;margin:-2px -2px 4px}
+.section-band small{font-weight:700;font-size:12px;opacity:.92}
+.band-search{background:#2563eb}.band-people{background:var(--proto-green-dark)}
+#resultBar{background:#fff;border:2px solid var(--proto-green-dark);border-radius:12px;padding:8px 10px}
+main .inline-flex{gap:6px;background:transparent!important;border:none!important;padding:0!important}
+main .inline-flex>button{border:1.5px solid #c9d2c9!important;min-height:40px}
+#candidateList button,#candidateList a{min-height:44px}
+.modal-backdrop .inline-flex{gap:6px;background:transparent!important;border:none!important;padding:0!important}
+.modal-backdrop .inline-flex>button{border:1.5px solid #c9d2c9!important;min-height:40px}
+#searchInput{font-size:16px!important;min-height:44px} /* iOSズーム防止＋タップ領域 */
+select,input[type="checkbox"]{min-height:20px}
+main select{min-height:40px;font-size:13.5px!important}
+#resultCountText{font-size:16px;color:var(--proto-green-dark)}
+#protoBanner{background:#fff7e6;border-bottom:1px solid #f3d9a4;color:#7a5205;font-size:13px;font-weight:700;
+  padding:6px 12px;text-align:center}
+#protoChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.proto-chip{background:#e8f6ee;color:var(--proto-green-dark);border:1px solid #bfe6cf;border-radius:999px;
+  padding:3px 10px;font-size:12.5px;font-weight:700}
+.proto-chip button{margin-left:6px;padding:4px 8px;min-height:32px;font-weight:900;color:var(--proto-green-dark)}
+#protoJobsPanel{border:1.5px solid #bfe6cf;background:#f4fbf6;border-radius:14px;padding:10px 12px}
+#protoJobsPanel .proto-job{display:flex;justify-content:space-between;gap:8px;align-items:center;
+  background:#fff;border:1px solid var(--proto-line);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13.5px}
+#protoJobsPanel .proto-job.excluded{opacity:.75}
+#protoJobsPanel .proto-job.excluded>div:first-child{text-decoration:line-through}
+#protoJobsPanel button{min-height:36px;padding:4px 10px;border-radius:8px;border:1px solid var(--proto-line);
+  background:#fff;font-weight:700;font-size:12.5px;white-space:nowrap}
+#protoStepInfo{font-size:13.5px;font-weight:800;color:var(--proto-green-dark);background:#e8f6ee;
+  border:1px solid #bfe6cf;border-radius:10px;padding:7px 10px}
+#modalMessageText{font-size:15px!important;line-height:1.7!important}
+:focus-visible{outline:3px solid rgba(0,153,68,.45);outline-offset:1px}
+
+.hidden{display:none!important} /* Tailwind CDN障害時も折りたたみ・モーダルが開きっぱなしにならない */
+
+/* 検索まわり: スマホで横に詰まらないよう折り返す */
+main .flex.items-center.gap-1\.5{flex-wrap:wrap}
+#searchInput{flex:1 1 150px}
+#protoSearchClear{min-height:44px}
+#protoSort{min-height:44px;flex:1 1 170px;font-size:13.5px}
+#btnToggleFilters{min-height:44px}
+header nav button span:first-child{overflow-wrap:anywhere}
+
+/* スマホ: ヘッダーのバッジで横にはみ出さないよう2段にする */
+@media(max-width:767px){
+  header>div:first-child>div:first-child{flex-wrap:wrap;flex:1 1 auto;min-width:0}
+  #dataSourceBadge{order:3;flex-basis:100%;max-width:none;white-space:normal}
+  #historySyncBadge{order:4;flex-basis:100%;white-space:normal}
+  header nav button{flex-direction:column;gap:2px}
+  #protoJobsPanel .proto-job{flex-wrap:wrap}
+  #protoJobsPanel .proto-job>div:first-child{flex:1 1 170px;min-width:0}
+}
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -42,9 +122,9 @@
     <div class="max-w-7xl mx-auto px-2.5 sm:px-6 pt-2 pb-1.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-7 h-7 rounded-lg bg-orange-500 text-zinc-950 font-black flex items-center justify-center text-base shadow shrink-0">B</div>
-        <h1 class="font-bold text-sm sm:text-lg tracking-tight truncate">ビースタイル 追客管理</h1>
-        <span id="dataSourceBadge" class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-zinc-800 text-orange-400 border border-zinc-700 font-medium whitespace-nowrap">読込中...</span>
-        <span id="historySyncBadge" class="text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-zinc-900 text-emerald-400 border border-emerald-700/50 font-medium whitespace-nowrap">履歴同期中</span>
+        <h1 class="font-bold text-sm sm:text-lg tracking-tight truncate">ビースタイル 声かけリスト</h1>
+        <span id="dataSourceBadge" class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-zinc-800 text-orange-400 border border-zinc-700 font-medium whitespace-nowrap">読み込み中…</span>
+        <span id="historySyncBadge" class="text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-zinc-900 text-emerald-400 border border-emerald-700/50 font-medium whitespace-nowrap">記録を読み込み中</span>
       </div>
 
       <!-- PC表示用メニュー -->
@@ -52,25 +132,25 @@
         <a href="https://refo.link/haken-oubo/applications" target="_blank" rel="noopener noreferrer"
            class="px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 font-medium transition">Refo ↗</a>
         <a href="https://kawazoedaichi.github.io/searchOrder/" target="_blank" rel="noopener noreferrer"
-           class="px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-orange-400 border border-orange-500/40 font-bold transition">案件詳細 ↗</a>
+           class="px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-orange-400 border border-orange-500/40 font-bold transition">求人の詳しい画面 ↗</a>
         <button type="button" onclick="openModal('githubModal')"
-           class="px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-emerald-400 border border-emerald-500/40 font-bold transition">🚀 GitHub同期</button>
+           class="px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-emerald-400 border border-emerald-500/40 font-bold transition">🚀 記録の共有</button>
         <button type="button" onclick="openModal('exportModal')"
-           class="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-black transition shadow-sm">📥 CSV出力</button>
+           class="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-black transition shadow-sm">📥 CSVで保存</button>
         <button type="button" onclick="openTplEditor()"
-           class="px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-sky-300 border border-sky-500/40 font-bold transition">📝 打診文テンプレ</button>
+           class="px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-sky-300 border border-sky-500/40 font-bold transition">📝 送る文面のひな形</button>
         <button type="button" onclick="openModal('urlModal')"
-           class="px-2.5 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-600 font-medium transition">設定</button>
+           class="px-2.5 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-600 font-medium transition">求人データの設定</button>
         <button type="button" onclick="openModal('csvModal')"
-           class="px-3 py-1.5 rounded-md bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black transition shadow-sm">CSV読込</button>
+           class="px-3 py-1.5 rounded-md bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black transition shadow-sm">CSVを取り込む</button>
       </div>
 
       <!-- スマホ表示用コンパクトメニュー（1行に収める） -->
       <div class="flex md:hidden items-center gap-1 text-[11px] shrink-0">
         <button type="button" onclick="openModal('exportModal')"
-           class="px-2 py-1 rounded bg-emerald-600 text-white font-black">📥 出力</button>
+           class="px-2 py-1 rounded bg-emerald-600 text-white font-black">📥 CSV保存</button>
         <button type="button" onclick="openModal('csvModal')"
-           class="px-2 py-1 rounded bg-orange-500 text-zinc-950 font-black">読込</button>
+           class="px-2 py-1 rounded bg-orange-500 text-zinc-950 font-black">取り込む</button>
         <button type="button" onclick="toggleMobileHeaderMenu()"
            class="px-2 py-1 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 font-bold">⚙️</button>
       </div>
@@ -81,32 +161,33 @@
       <a href="https://refo.link/haken-oubo/applications" target="_blank" rel="noopener noreferrer"
          class="px-2.5 py-1.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 font-medium">Refo応募一覧 ↗</a>
       <button type="button" onclick="openModal('githubModal'); toggleMobileHeaderMenu();"
-         class="px-2.5 py-1.5 rounded bg-zinc-800 text-emerald-400 border border-emerald-500/40 font-bold">🚀 GitHub同期設定</button>
+         class="px-2.5 py-1.5 rounded bg-zinc-800 text-emerald-400 border border-emerald-500/40 font-bold">🚀 記録の共有設定</button>
       <button type="button" onclick="openModal('exportModal'); toggleMobileHeaderMenu();"
-         class="px-2.5 py-1.5 rounded bg-zinc-800 text-white border border-zinc-600 font-bold">CSV出力</button>
+         class="px-2.5 py-1.5 rounded bg-zinc-800 text-white border border-zinc-600 font-bold">CSVで保存</button>
       <button type="button" onclick="openTplEditor(); toggleMobileHeaderMenu();"
-         class="px-2.5 py-1.5 rounded bg-zinc-800 text-sky-300 border border-sky-500/40 font-bold">📝 打診文テンプレ</button>
+         class="px-2.5 py-1.5 rounded bg-zinc-800 text-sky-300 border border-sky-500/40 font-bold">📝 送る文面のひな形</button>
       <button type="button" onclick="openModal('urlModal'); toggleMobileHeaderMenu();"
-         class="px-2.5 py-1.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-600 font-medium">URL・案件設定</button>
+         class="px-2.5 py-1.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-600 font-medium">求人データの設定</button>
       <span id="mobileDataBadge" class="w-full text-[10px] text-orange-400 pt-0.5"></span>
     </div>
 
     <!-- 横スクロールタブ：6タブ統一 -->
     <nav class="max-w-7xl mx-auto px-2 sm:px-6 flex overflow-x-auto scrollbar-hide gap-1 sm:gap-4 text-xs sm:text-sm">
-      <button type="button" onclick="switchTab('contactWait7')" id="tab-contactWait7" class="tab-active py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span>7日以内応募・未接触</span><span id="badge-contactWait7" class="px-1.5 py-0.2 text-[10px] rounded-full bg-orange-500 text-zinc-950 font-black">0</span></button>
-      <button type="button" onclick="switchTab('within3days')" id="tab-within3days" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span>3日以内・未FIX</span><span id="badge-within3days" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
-      <button type="button" onclick="switchTab('unfixed')" id="tab-unfixed" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span>4日以上未FIX・掘り起こし</span><span id="badge-unfixed" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
-      <button type="button" onclick="switchTab('externalHot')" id="tab-externalHot" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span>激アツ再アプローチ</span><span id="badge-externalHot" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
-      <button type="button" onclick="switchTab('contactWaitLong')" id="tab-contactWaitLong" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span>未接触人材</span><span id="badge-contactWaitLong" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
-      <button type="button" onclick="switchTab('hot')" id="tab-hot" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span>掘り起こし</span><span id="badge-hot" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
+      <button type="button" onclick="switchTab('contactWait7')" id="tab-contactWait7" class="tab-active py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span title="応募から7日以内で、まだ連絡していない人">7日以内応募・未接触</span><span id="badge-contactWait7" class="px-1.5 py-0.2 text-[10px] rounded-full bg-orange-500 text-zinc-950 font-black">0</span></button>
+      <button type="button" onclick="switchTab('within3days')" id="tab-within3days" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span title="担当がついて3日以内で、まだ働く先が決まっていない人">3日以内・未FIX</span><span id="badge-within3days" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
+      <button type="button" onclick="switchTab('unfixed')" id="tab-unfixed" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span title="働く先がまだ決まっておらず、改めて連絡する人">4日以上未FIX・掘り起こし</span><span id="badge-unfixed" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
+      <button type="button" onclick="switchTab('externalHot')" id="tab-externalHot" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span title="他社にも最近応募していて、急いで連絡した方がいい人">激アツ再アプローチ</span><span id="badge-externalHot" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
+      <button type="button" onclick="switchTab('contactWaitLong')" id="tab-contactWaitLong" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span title="応募から8日以上たって、まだ連絡していない人">未接触人材</span><span id="badge-contactWaitLong" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
+      <button type="button" onclick="switchTab('hot')" id="tab-hot" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span title="前に応募した人に、改めて連絡する人">掘り起こし</span><span id="badge-hot" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
     </nav>
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 pb-1.5 text-[11px] text-gray-500">数字は、そのタブを開いたときに出る人数です</div>
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 py-2.5 sm:py-4 space-y-2.5">
     <!-- スリム検索＆絞り込みバー（スマホでは検索＋エリア切替＋「詳細絞込」ボタンのみ初期表示） -->
-    <div class="bg-white rounded-xl border border-gray-200 p-2.5 shadow-sm space-y-2">
+    <div class="bg-white rounded-xl border-2 border-blue-200 p-2.5 shadow-sm space-y-2"><div class="section-band band-search">探す・絞り込む<small>声をかけたい人を、ここで絞ります</small></div>
       <div class="flex items-center gap-1.5">
-        <div class="inline-flex rounded-lg bg-zinc-100 p-0.5 border border-zinc-200 shrink-0">
+        <span class="text-[11px] font-black text-gray-600 shrink-0">エリア</span><div class="inline-flex rounded-lg bg-zinc-100 p-0.5 border border-zinc-200 shrink-0">
           <button type="button" onclick="switchArea('kanto')" id="area-kanto" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-black bg-zinc-900 text-orange-400 shadow-sm transition">
             関東
           </button>
@@ -114,14 +195,26 @@
             全エリア
           </button>
         </div>
-        <input type="text" id="searchInput" oninput="onSearchInput()" placeholder="氏名・TEL・エリア・資格で検索..."
+        <input type="text" id="searchInput" oninput="onSearchInput()" placeholder="名前・電話・住所で探す"
                class="flex-1 min-w-0 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs focus:outline-none focus:border-orange-500" />
+        <button type="button" id="protoSearchClear" aria-label="検索の文字を消す"
+                onclick="document.getElementById('searchInput').value='';onSearchInput();"
+                class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-gray-800 border border-gray-300 text-[11px] font-bold whitespace-nowrap shrink-0">消す</button>
+        <select id="protoSort" onchange="resetPageAndRender()" aria-label="並び順"
+                class="rounded-lg border border-gray-300 px-2 py-1.5 text-xs bg-white shrink-0">
+          <option value="default">並び順：連絡した回数が少ない順</option>
+          <option value="applyDesc">応募が新しい順</option>
+          <option value="applyAsc">応募が古い順</option>
+          <option value="startAsc">開始希望が近い順</option>
+          <option value="nameAsc">名前の順</option>
+        </select>
         <button type="button" onclick="toggleMobileFilters()" id="btnToggleFilters"
                 class="md:hidden px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-gray-800 border border-gray-300 text-[11px] font-bold whitespace-nowrap shrink-0">
           絞り込み ▼
         </button>
       </div>
 
+      <div id="protoChips" style="display:none"></div>
       <!-- 詳細フィルター群（PCでは常時表示、スマホでは「絞り込み ▼」タップで開閉） -->
       <div id="collapsibleFilterBody" class="hidden md:block space-y-2 pt-1.5 border-t border-gray-100">
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
@@ -129,7 +222,7 @@
             <option value="">都道府県：すべて</option>
           </select>
           <select id="filterStaff" onchange="resetPageAndRender()" class="rounded-lg border border-gray-300 px-3 py-1.5 text-xs bg-white focus:outline-none focus:border-orange-500">
-            <option value="">アテンド担当ユーザー：すべて</option>
+            <option value="">担当した人：すべて</option>
           </select>
           <select id="filterBranch" onchange="resetPageAndRender()" class="rounded-lg border border-gray-300 px-3 py-1.5 text-xs bg-white focus:outline-none focus:border-orange-500">
             <option value="">担当支店：すべて</option>
@@ -140,62 +233,55 @@
             <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="filterRoleNurse" checked onchange="resetPageAndRender()" class="accent-orange-500"><span>看護</span></label>
             <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="filterRoleOther" onchange="resetPageAndRender()" class="accent-orange-500"><span>その他</span></label>
           </div>
-          <label class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-sky-200 bg-sky-50/70 text-xs font-bold text-gray-800 cursor-pointer select-none">
-            <input type="checkbox" id="hideContactWaitMidRange" checked onchange="resetPageAndRender()" class="accent-sky-600 w-4 h-4 rounded" />
-            <span>接触待ち：応募8〜44日を非表示</span>
-          </label>
           <label class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-orange-200 bg-orange-50/70 text-xs font-bold text-gray-800 cursor-pointer select-none">
             <input type="checkbox" id="filterUnactedOnly" onchange="resetPageAndRender()" class="accent-orange-500 w-4 h-4 rounded" />
-            <span>未対応のみ表示</span>
+            <span>まだ対応していない人だけ</span>
           </label>
           <label class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 cursor-pointer select-none">
             <input type="checkbox" id="showAllContact" onchange="onShowAllContactToggle()" class="accent-orange-500 w-4 h-4 rounded" />
-            <span>全部表示（最終接触から営業日48時間未満も出す）</span>
+            <span>最近連絡した人も出す（連絡から営業日で48時間たっていない人を含む）</span>
           </label>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="syncHistoryFromGithub(true)" class="px-2.5 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold transition">
-              🔄 履歴再同期
+              🔄 記録を読み直す
             </button>
             <button type="button" onclick="openModal('excludedModal')" class="px-2.5 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition flex items-center gap-1">
-              <span>除外済</span>
+              <span>除外した人</span>
               <span id="excludedCountBadge" class="px-1.5 py-0.2 bg-rose-600 text-white rounded-full text-[10px]">0</span>
             </button>
             <button type="button" onclick="openModal('mergeInfoModal')" class="px-2.5 py-1 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium transition">
-              名寄せ内訳
+              同じ人をまとめた内訳
             </button>
             <button type="button" onclick="toggleGuide()" class="px-2.5 py-1 rounded-md bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 font-bold transition">
-              表示ルールを見る
+              このタブに出る人を見る
             </button>
           </div>
-          <button type="button" onclick="quickExportCurrent()" class="px-3 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-orange-400 border border-zinc-700 text-xs font-bold whitespace-nowrap transition">
-            表示中を即CSV出力
-          </button>
         </div>
 
         <div id="guideBody" class="hidden px-3 py-2 rounded-lg border border-orange-100 text-xs text-gray-600 space-y-1 bg-orange-50/40">
-          <p id="guideTitle" class="font-bold text-orange-700">【3日以内】の抽出基準</p>
-          <p id="guideDesc"></p>
+          <p id="guideTitle" class="font-bold text-orange-700">このタブに出る人</p>
+          <p id="guideDesc"></p><p class="pt-1 border-t border-orange-100"><b>言葉の意味：</b>FIX＝働く先が決まること／未FIX＝まだ決まっていないこと。アテンド＝担当者がついて話を進めること。打診＝求人を紹介して連絡すること。掘り起こし＝前に応募した人に改めて連絡すること。名寄せ＝同じ人の応募を1つにまとめること。クールダウン＝しばらく表示しない期間のこと。</p>
         </div>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-gray-600">
+    <div id="resultBar" class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600"><span class="section-band band-people" style="margin:0">声をかける人を選ぶ</span>
       <div class="flex flex-wrap items-center gap-2">
         <span class="font-bold text-gray-900" id="resultCountText">該当: 0件</span>
         <span class="text-gray-400">|</span>
-        <span id="jobMasterSummary" class="font-semibold text-emerald-700">searchOrder案件同期中...</span>
+        <span id="jobMasterSummary" class="font-semibold text-emerald-700">求人データを読み込み中…</span>
         <span id="gsiStatusSummary" class="text-sky-700 font-medium"></span>
         <span id="autoExcludedSummary" class="text-rose-600 font-medium"></span>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
         <button type="button" onclick="quickExportCurrent()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black shadow-sm transition">
-          📥 表示中を即CSV出力
+          📥 いま表示している人をCSVで保存
         </button>
         <button type="button" onclick="openModal('exportModal')" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-900 text-orange-400 text-[11px] font-bold transition">
-          詳細CSV出力（全タブ一括・元列連結）
+          CSV保存の詳しい設定
         </button>
       </div>
     </div>
@@ -213,7 +299,7 @@
     <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[92vh]">
       <div class="bg-zinc-950 text-white px-5 py-3.5 flex items-center justify-between">
         <div>
-          <span id="modalTabBadge" class="text-[11px] px-2 py-0.5 rounded bg-orange-500 text-zinc-950 font-black mr-2">追客</span>
+          <span id="modalTabBadge" class="text-[11px] px-2 py-0.5 rounded bg-orange-500 text-zinc-950 font-black mr-2">声かけ</span>
           <span id="modalCandidateName" class="font-bold text-base">氏名</span>
         </div>
         <button type="button" onclick="closeModal('msgModal')" class="text-gray-400 hover:text-white text-xl font-bold px-2">×</button>
@@ -221,52 +307,54 @@
       <div class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-1.5 bg-gray-100 p-2 rounded-xl border border-gray-200">
           <div class="inline-flex rounded-lg bg-white p-0.5 border border-gray-300 shrink-0">
-            <button type="button" onclick="setMsgMode('normal')" id="btnModeNormal" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-black bg-zinc-900 text-orange-400 transition whitespace-nowrap">📄 通常版</button>
-            <button type="button" onclick="setMsgMode('short')" id="btnModeShort" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">📱 SMS短縮版</button>
+            <button type="button" onclick="setMsgMode('normal')" id="btnModeNormal" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-black bg-zinc-900 text-orange-400 transition whitespace-nowrap">📄 通常版（くわしい文面）</button>
+            <button type="button" onclick="setMsgMode('short')" id="btnModeShort" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">📱 SMS短縮版（短い文面）</button>
           </div>
           <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-[11px] sm:text-xs font-bold text-indigo-900 cursor-pointer shrink-0">
             <input type="checkbox" id="modalNightShiftCheck" onchange="onModalShiftToggle()" class="accent-indigo-600 w-3.5 h-3.5" />
-            <span>🌙 夜勤求人</span>
+            <span>🌙 夜勤の求人を入れる</span>
           </label>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5 bg-orange-50 p-2 rounded-xl border border-orange-200">
-          <span class="text-[11px] sm:text-xs font-black text-orange-900">打診文テンプレ</span>
+          <span class="text-[11px] sm:text-xs font-black text-orange-900">送る文面の種類</span>
           <div class="inline-flex rounded-lg bg-white p-0.5 border border-orange-300 shrink-0">
-            <button type="button" onclick="setModalTemplateStep(0)" id="btnTplAuto" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">案件打診</button>
+            <button type="button" onclick="setModalTemplateStep(0)" id="btnTplAuto" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">求人の紹介</button>
             <button type="button" onclick="setModalTemplateStep(1)" id="btnTpl1" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">1回目</button>
             <button type="button" onclick="setModalTemplateStep(2)" id="btnTpl2" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">2回目</button>
             <button type="button" onclick="setModalTemplateStep(3)" id="btnTpl3" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">3回目</button>
             <button type="button" onclick="setModalTemplateStep(4)" id="btnTpl4" class="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold text-gray-600 hover:text-gray-900 transition whitespace-nowrap">4回目以降</button>
           </div>
-          <button type="button" onclick="openTplEditorFromModal()" class="px-2.5 py-1 rounded-lg bg-white border border-orange-300 text-[11px] sm:text-xs font-bold text-orange-800">✏️ テンプレ編集</button>
+          <button type="button" onclick="openTplEditorFromModal()" class="px-2.5 py-1 rounded-lg bg-white border border-orange-300 text-[11px] sm:text-xs font-bold text-orange-800">✏️ ひな形を直す</button>
         </div>
         <div id="modalShiftSource" class="hidden text-[11px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2"></div>
         <div id="modalAddressSource" class="hidden text-[11px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2"></div>
         <div id="shuffleReasonBox" class="hidden bg-orange-50 border border-orange-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
           <div class="flex-1 min-w-[200px]">
-            <span class="font-bold text-orange-800 block mb-0.5">選択中の先方連絡理由（4パターン）：</span>
+            <span class="font-bold text-orange-800 block mb-0.5">連絡する理由（4つの言い方から選んでいます）：</span>
             <span id="currentReasonText" class="font-medium text-gray-900"></span>
           </div>
           <button type="button" onclick="shuffleReason()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black transition shadow-sm whitespace-nowrap">
-            🔄 別パターンに切替
+            🔄 別の言い方にする
           </button>
         </div>
+        <div id="protoStepInfo"></div>
+        <div id="protoJobsPanel"></div>
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="font-bold text-gray-700">送信メッセージ文面（編集可能）</label>
+            <label class="font-bold text-gray-700">送る文面（直せます）</label>
             <span id="modalSalutationInfo" class="text-[11px] text-orange-600 font-bold"></span>
           </div>
           <textarea id="modalMessageText" rows="12" class="w-full rounded-xl border border-gray-300 p-3 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-orange-500 font-sans"></textarea>
         </div>
       </div>
       <div class="bg-gray-50 px-4 sm:px-5 py-3 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" onclick="markNgOrWorkingFromModal()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-black">🚫 人物NG・現稼働</button>
+        <button type="button" onclick="markNgOrWorkingFromModal()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-black">🚫 この人は対象外にする</button>
         <div class="flex flex-wrap items-center justify-end gap-1.5">
           <button type="button" onclick="closeModal('msgModal')" class="px-3 py-2 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold hover:bg-gray-100">閉じる</button>
-          <button type="button" onclick="copyMessageOnly()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold">コピー</button>
-          <button type="button" onclick="copyAndRecordAction()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-xs font-black shadow-sm">📋 コピー＆完了記録</button>
-          <button type="button" onclick="launchSmsAndRecordModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow">📱 SMS起動＆コピー＆完了記録</button>
+          <button type="button" onclick="copyMessageOnly()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold">文面をコピー</button>
+          <button type="button" onclick="copyAndRecordAction()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-xs font-black shadow-sm">📋 コピーして「送った」と記録する</button>
+          <button type="button" onclick="launchSmsAndRecordModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow">📱 SMSを開いてコピーし、記録する</button>
         </div>
       </div>
     </div>
@@ -275,7 +363,7 @@
   <div id="tplModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[92vh]">
       <div class="bg-zinc-950 text-white px-5 py-3.5 flex items-center justify-between">
-        <h2 class="font-bold text-base">📝 打診文テンプレート編集（ビースタイル専用）</h2>
+        <h2 class="font-bold text-base">📝 送る文面のひな形を直す（ビースタイル専用）</h2>
         <button type="button" onclick="closeModal('tplModal')" class="text-gray-400 hover:text-white text-xl font-bold px-2">×</button>
       </div>
       <div class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs">
@@ -293,7 +381,7 @@
           </div>
           <div class="text-[11px] sm:text-xs font-bold text-orange-900">編集中のタブ：<span id="tplEditTabLabel"></span>（このタブ専用のテンプレートです）</div>
         </div>
-        <p class="text-gray-600 leading-relaxed">テンプレートはタブごとに別々です。アプローチ回数に応じて文面が自動で切り替わります。<code>{支店}</code> は開いた人の担当支店に自動で差し替わります。保存するとGitHub経由で全端末に共有されます（このサイト専用・他サイトとは混ざりません）。</p>
+        <p class="text-gray-600 leading-relaxed">文面のひな形はタブごとに別々です。連絡した回数に応じて文面が自動で切り替わります。<code>{支店}</code> は開いた人の担当支店に自動で差し替わります。保存すると、みんなの画面に共有されます（このサイト専用で、他のサイトとは混ざりません）。</p>
         <div>
           <label id="tplLabelAuto" class="font-bold text-gray-700 block mb-1">案件打診（自動生成の文面）</label>
           <p class="text-gray-500 leading-relaxed mb-1">空欄なら今までどおり自動生成します。入力すると、その文面で生成します。<code>{候補求人}</code>・<code>{候補求人短文}</code>・<code>{時給}</code>・<code>{返信FM}</code>・<code>{理由}</code>・<code>{支店}</code>・<code>{宛名}</code> はその人の情報に差し替わります（SMS短縮版では <code>{候補求人}</code> は短い候補リストになります）。住所が無い人には従来の確認文面が使われます。</p>
@@ -330,7 +418,7 @@
   <div id="csvModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 overflow-hidden">
       <div class="bg-zinc-950 text-white px-5 py-3.5 flex items-center justify-between">
-        <h2 class="font-bold text-base">CSV読込・外部データ（data.js）書き出し</h2>
+        <h2 class="font-bold text-base">CSVを取り込む・データを書き出す</h2>
         <button type="button" onclick="closeModal('csvModal')" class="text-gray-400 hover:text-white text-xl font-bold px-2">×</button>
       </div>
       <div class="p-5 space-y-4 text-xs">
@@ -386,58 +474,58 @@
   <div id="exportModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[92vh]">
       <div class="bg-zinc-950 text-white px-5 py-3.5 flex items-center justify-between">
-        <h2 class="font-bold text-base">📥 Excel・一斉SMS配信ツール対応 CSVエクスポート</h2>
+        <h2 class="font-bold text-base">📥 CSVで保存する（Excel・一斉SMS送信用）</h2>
         <button type="button" onclick="closeModal('exportModal')" class="text-gray-400 hover:text-white text-xl font-bold px-2">×</button>
       </div>
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
-          <p class="font-black text-emerald-900">⚡ ワンクリック即ダウンロード（よく使う出力）</p>
+          <p class="font-black text-emerald-900">⚡ よく使う保存（1回押すだけ）</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button type="button" onclick="quickPresetExport('current', false)" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black shadow-sm transition text-center">
-              ① 今の表示条件を即DL
+              ① いま表示している人を保存
             </button>
             <button type="button" onclick="quickPresetExport('allTabs', false)" class="py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-orange-400 font-black shadow-sm transition text-center">
-              ② 全6タブ一括（未対応）即DL
+              ② 全6タブまとめて保存（まだ対応していない人だけ）
             </button>
             <button type="button" onclick="quickPresetExport('current', true)" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black shadow-sm transition text-center">
-              📱 SMS配信用（TEL＋文面のみ）
+              📱 SMS送信用（電話番号と文面だけ）
             </button>
           </div>
         </div>
 
         <div class="border-t border-gray-200 pt-3 space-y-3">
-          <p class="font-bold text-gray-800">カスタム条件でプレビュー＆ダウンロード</p>
+          <p class="font-bold text-gray-800">条件を選んで、見本を見てから保存</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <label class="border rounded-xl p-3 cursor-pointer hover:border-orange-500 flex items-start gap-2 bg-orange-50/40 border-orange-300">
               <input type="radio" name="exportScope" value="current" checked onchange="updateExportPreview()" class="mt-0.5 accent-orange-500" />
-              <div><p class="font-bold text-gray-900">① 現在の表示条件</p><p class="text-[11px] text-gray-500">選択中エリア・タブ・検索条件通り</p></div>
+              <div><p class="font-bold text-gray-900">① いま表示している条件</p><p class="text-[11px] text-gray-500">いま選んでいるエリア・タブ・検索のまま</p></div>
             </label>
             <label class="border border-gray-200 rounded-xl p-3 cursor-pointer hover:border-orange-500 flex items-start gap-2">
               <input type="radio" name="exportScope" value="tabAll" onchange="updateExportPreview()" class="mt-0.5 accent-orange-500" />
-              <div><p class="font-bold text-gray-900">② 現在のタブ全件</p><p class="text-[11px] text-gray-500">選択中エリアの現タブ全件</p></div>
+              <div><p class="font-bold text-gray-900">② このタブの全員</p><p class="text-[11px] text-gray-500">いまのエリアで、このタブの全員</p></div>
             </label>
             <label class="border border-gray-200 rounded-xl p-3 cursor-pointer hover:border-orange-500 flex items-start gap-2">
               <input type="radio" name="exportScope" value="allTabs" onchange="updateExportPreview()" class="mt-0.5 accent-orange-500" />
-              <div><p class="font-bold text-gray-900">③ 全6タブ一括出力</p><p class="text-[11px] text-gray-500">全追客対象をまとめて1ファイル化</p></div>
+              <div><p class="font-bold text-gray-900">③ 全6タブまとめて</p><p class="text-[11px] text-gray-500">連絡する人を全部まとめて1つのファイルに</p></div>
             </label>
           </div>
           <div class="flex flex-wrap items-center gap-4 bg-gray-50 p-3 rounded-xl border border-gray-200">
             <label class="flex items-center gap-2 font-bold text-gray-800 cursor-pointer">
               <input type="checkbox" id="exportUnactedOnly" checked onchange="updateExportPreview()" class="accent-orange-500 w-4 h-4" />
-              <span>未対応のみ出力する</span>
+              <span>まだ対応していない人だけ保存する</span>
             </label>
             <label class="flex items-center gap-2 font-bold text-gray-800 cursor-pointer">
               <input type="checkbox" id="exportIncludeRaw" onchange="updateExportPreview()" class="accent-orange-500 w-4 h-4" />
-              <span>元CSVの全列を後ろに連結して出力</span>
+              <span>元のCSVの項目も全部つけて保存</span>
             </label>
             <label class="flex items-center gap-2 font-bold text-sky-900 cursor-pointer">
               <input type="checkbox" id="exportSmsSlimOnly" onchange="updateExportPreview()" class="accent-sky-600 w-4 h-4" />
-              <span>SMS配信ツール用（電話番号・氏名・送信文面のみ）</span>
+              <span>SMS送信用（電話番号・名前・送る文面だけ）</span>
             </label>
           </div>
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <span class="font-bold text-gray-800">出力プレビュー（先頭3件）</span>
+              <span class="font-bold text-gray-800">保存する内容の見本（最初の3件）</span>
               <span id="exportTargetCountBadge" class="font-black text-orange-600">対象: 0件</span>
             </div>
             <div class="overflow-x-auto border border-gray-200 rounded-xl">
@@ -450,7 +538,7 @@
                     <th class="px-2.5 py-2">宛名</th>
                     <th class="px-2.5 py-2">電話番号</th>
                     <th class="px-2.5 py-2">担当支店</th>
-                    <th class="px-2.5 py-2">候補BO(施設形態・距離入)</th>
+                    <th class="px-2.5 py-2">紹介する求人（施設の種類・距離入り）</th>
                   </tr>
                 </thead>
                 <tbody id="exportPreviewBody" class="divide-y divide-gray-200 bg-white"></tbody>
@@ -461,7 +549,7 @@
       </div>
       <div class="bg-gray-50 px-5 py-3.5 border-t border-gray-200 flex items-center justify-end gap-2">
         <button type="button" onclick="closeModal('exportModal')" class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold">閉じる</button>
-        <button type="button" onclick="executeCsvExport()" class="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-zinc-950 text-xs font-black shadow">📥 指定条件でCSVダウンロード</button>
+        <button type="button" onclick="executeCsvExport()" class="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-zinc-950 text-xs font-black shadow">📥 この条件でCSVを保存</button>
       </div>
     </div>
   </div>
@@ -469,7 +557,7 @@
   <div id="urlModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 overflow-hidden">
       <div class="bg-zinc-950 text-white px-5 py-3.5 flex items-center justify-between">
-        <h2 class="font-bold text-base">searchOrder 案件マスタ自動連携・外部データ設定</h2>
+        <h2 class="font-bold text-base">求人データの設定</h2>
         <button type="button" onclick="closeModal('urlModal')" class="text-gray-400 hover:text-white text-xl font-bold px-2">×</button>
       </div>
       <div class="p-5 space-y-4 text-xs">
@@ -499,7 +587,7 @@
   <div id="githubModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 overflow-hidden">
       <div class="bg-zinc-950 text-white px-5 py-3.5 flex items-center justify-between">
-        <h2 class="font-bold text-base text-emerald-400">🚀 GitHub自動反映・端末間履歴共有設定</h2>
+        <h2 class="font-bold text-base text-emerald-400">🚀 記録をみんなで共有する設定（GitHub）</h2>
         <button type="button" onclick="closeModal('githubModal')" class="text-gray-400 hover:text-white text-xl font-bold px-2">×</button>
       </div>
       <div class="p-5 space-y-3 text-xs">
@@ -525,7 +613,7 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <button type="button" onclick="saveGithubConfig()" class="px-3.5 py-2 rounded-lg border border-gray-300 text-gray-700 font-bold hover:bg-gray-100">設定保存＆履歴同期</button>
+          <button type="button" onclick="saveGithubConfig()" class="px-3.5 py-2 rounded-lg border border-gray-300 text-gray-700 font-bold hover:bg-gray-100">設定を保存して記録を読み直す</button>
           <button type="button" onclick="pushDataJsToGithub()" id="ghPushBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black shadow transition">🚀 GitHubの data.js を今すぐ自動更新</button>
         </div>
       </div>
@@ -535,7 +623,7 @@
   <div id="excludedModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[88vh]">
       <div class="bg-zinc-950 text-white px-5 py-3.5 flex items-center justify-between">
-        <h2 class="font-bold text-base">除外済リスト（端末間共有・永続保存）</h2>
+        <h2 class="font-bold text-base">除外した人の一覧（ずっと表示されません）</h2>
         <button type="button" onclick="closeModal('excludedModal')" class="text-gray-400 hover:text-white text-xl font-bold px-2">×</button>
       </div>
       <div class="p-4 overflow-y-auto space-y-2 text-xs" id="excludedListContainer"></div>
@@ -548,7 +636,7 @@
   <div id="mergeInfoModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 overflow-hidden">
       <div class="bg-zinc-950 text-white px-5 py-3.5 flex items-center justify-between">
-        <h2 class="font-bold text-base">名寄せ・重複除外・履歴同期内訳</h2>
+        <h2 class="font-bold text-base">同じ人のまとめ方と記録の内訳</h2>
         <button type="button" onclick="closeModal('mergeInfoModal')" class="text-gray-400 hover:text-white text-xl font-bold px-2">×</button>
       </div>
       <div id="mergeInfoBody" class="p-5 space-y-2.5 text-xs text-gray-700"></div>
@@ -561,13 +649,13 @@
   <div id="rawRowModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[88vh]">
       <div class="bg-zinc-950 text-white px-5 py-3.5 flex items-center justify-between">
-        <h2 id="rawRowModalTitle" class="font-bold text-base">元CSV 全列データ詳細</h2>
+        <h2 id="rawRowModalTitle" class="font-bold text-base">元のCSVのデータを全部見る</h2>
         <button type="button" onclick="closeModal('rawRowModal')" class="text-gray-400 hover:text-white text-xl font-bold px-2">×</button>
       </div>
       <div class="px-5 py-2 bg-gray-100 border-b border-gray-200 flex items-center justify-between text-xs">
         <label class="flex items-center gap-1.5 font-bold text-gray-700 cursor-pointer">
           <input type="checkbox" id="rawHideEmpty" checked onchange="renderCurrentRawModal()" class="accent-orange-500" />
-          <span>値が入っている列のみ表示</span>
+          <span>値が入っている項目だけ表示</span>
         </label>
         <span id="rawColCountText" class="text-gray-500"></span>
       </div>
@@ -1060,7 +1148,7 @@
     var badge = document.getElementById('historySyncBadge');
     var repo = state.settings.ghRepo || 'kawazoedaichi/staff';
     var branch = state.settings.ghBranch || 'main';
-    if (badge) badge.textContent = '履歴同期中...';
+    if (badge) badge.textContent = '記録を読み込み中…';
 
     try {
       var res = null;
@@ -1113,14 +1201,14 @@
           localStorage.setItem(STORAGE_KEYS.ACTION_LOGS, JSON.stringify(state.actionLogs));
           localStorage.setItem(STORAGE_KEYS.EXCLUDED_LIST, JSON.stringify(state.excludedMap));
         } catch (e) {}
-        if (badge) badge.textContent = '✅ 履歴同期済';
+        if (badge) badge.textContent = '✅ 記録は最新です';
         renderList();
-        if (showToast) showPopup('履歴同期完了', 'GitHub上の最新の完了・除外履歴と同期しました。');
+        if (showToast) showPopup('記録を読み直しました', 'みんなの記録と合わせました。');
       } else {
-        if (badge) badge.textContent = state.settings.ghToken ? '履歴待機(未作成)' : 'ローカル履歴のみ';
+        if (badge) badge.textContent = state.settings.ghToken ? '記録はまだ共有されていません' : 'この画面の記録だけ';
       }
     } catch (e) {
-      if (badge) badge.textContent = 'ローカル履歴のみ';
+      if (badge) badge.textContent = 'この画面の記録だけ';
     }
   };
 
@@ -1139,7 +1227,7 @@
     if (!ghRepo || !ghToken) return;
 
     var badge = document.getElementById('historySyncBadge');
-    if (badge) badge.textContent = '⏳ 履歴共有中...';
+    if (badge) badge.textContent = '⏳ 記録を共有中…';
 
     var headers = {
       'Authorization': 'Bearer ' + ghToken,
@@ -1196,10 +1284,10 @@
       if (putRes.ok) {
         if (badge) badge.textContent = '✅ 端末間共有済';
       } else {
-        if (badge) badge.textContent = '⚠️ 履歴Push失敗';
+        if (badge) badge.textContent = '⚠️ 記録の共有に失敗';
       }
     } catch (e) {
-      if (badge) badge.textContent = '⚠️ 履歴同期エラー';
+      if (badge) badge.textContent = '⚠️ 記録を読み直せませんでした';
     }
   }
 
@@ -1439,7 +1527,7 @@
     closeModal('tplModal');
     pushTemplatesToGithub();
     if (state.modalTarget) refreshModalTextarea();
-    showPopup('テンプレートを保存しました', 'タブ別テンプレートを保存し、GitHub経由で全端末に共有します（このサイト専用）。');
+    showPopup('文面のひな形を保存しました', 'タブ別テンプレートを保存し、GitHub経由で全端末に共有します（このサイト専用）。');
   };
 
   // GitHub上の templates.json を自動同期（端末間共有・このサイト専用）
@@ -1978,6 +2066,13 @@
 
   function normalizePhone(p) { return String(p || '').replace(/[^\d]/g, ''); }
   function normalizeText(t) { return String(t || '').replace(/[\s　]+/g, '').trim(); }
+  // 試作: 検索専用正規化（ハイフン類・空白除去、カタカナ→ひらがな、全半角統一）。名寄せには使わない。
+  function normalizeSearchText(t) {
+    return String(t || '').normalize('NFKC').toLowerCase()
+      .replace(/[\u30a1-\u30f6]/g, function(ch) { return String.fromCharCode(ch.charCodeAt(0) - 0x60); })
+      .replace(/[\s　\-\u2010-\u2015\u2212\u30fc]/g, '');
+  }
+  window.__protoNormalizeSearch = normalizeSearchText;
 
   function getColBFinalStatus(c) {
     if (c.rawRow && state.csvHeaders && state.csvHeaders.length >= 2) {
@@ -3274,7 +3369,7 @@
     if (c.phone) {
       window.location.href = buildSmsUrl(c.phone, txt);
     } else {
-      showPopup('送信記録完了', '電話番号が未登録のためSMS起動はスキップし、文面コピーと完了記録を行いました。');
+      showPopup('送ったことを記録しました', '電話番号が未登録のためSMS起動はスキップし、文面コピーと完了記録を行いました。');
     }
   };
 
@@ -3438,10 +3533,9 @@
     var roleCare = options.ignoreFilters ? true : document.getElementById('filterRoleCare').checked;
     var roleNurse = options.ignoreFilters ? true : document.getElementById('filterRoleNurse').checked;
     var roleOther = options.ignoreFilters ? true : document.getElementById('filterRoleOther').checked;
-    var hideMidRange = options.ignoreFilters ? false : document.getElementById('hideContactWaitMidRange').checked;
-    var q = options.ignoreFilters ? '' : normalizeText(document.getElementById('searchInput').value).toLowerCase();
-
-    var isSearching = q.length > 0;
+    var qRaw = options.ignoreFilters ? '' : document.getElementById('searchInput').value;
+    var qTerms = qRaw.split(/[\s　]+/).filter(Boolean).map(normalizeSearchText).filter(Boolean);
+    var isSearching = qTerms.length > 0;
 
     return state.mergedCandidates.filter(function(c) {
       if (state.excludedMap[c.personKey]) return false;
@@ -3477,12 +3571,26 @@
       if (prefVal && c.pref !== prefVal) return false;
       if (staffVal && c.staff !== staffVal) return false;
       if (branchVal && c.branch !== branchVal) return false;
-      if (q) {
-        var hay = (c.name + ' ' + c.kana + ' ' + c.phone + ' ' + c.id + ' ' + c.address + ' ' + c.qualification).toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
+      if (isSearching) {
+        var hay = normalizeSearchText(c.name + ' ' + c.kana + ' ' + c.phone + ' ' + c.id + ' ' + c.address + ' ' + c.qualification);
+        for (var qi = 0; qi < qTerms.length; qi++) { if (hay.indexOf(qTerms[qi]) === -1) return false; }
       }
       return true;
     }).sort(function(a, b) {
+      var sortMode = 'default';
+      var sortEl = document.getElementById('protoSort');
+      if (sortEl && sortEl.value) sortMode = sortEl.value;
+      if (sortMode === 'applyDesc' || sortMode === 'applyAsc') {
+        var da = parseDateSafe(a.applyDate), db = parseDateSafe(b.applyDate);
+        var ta = da ? da.getTime() : (sortMode === 'applyDesc' ? -Infinity : Infinity);
+        var tb = db ? db.getTime() : (sortMode === 'applyDesc' ? -Infinity : Infinity);
+        return sortMode === 'applyDesc' ? tb - ta : ta - tb;
+      }
+      if (sortMode === 'startAsc') {
+        var sa = parseDateSafe(a.startDate), sb = parseDateSafe(b.startDate);
+        return (sa ? sa.getTime() : Infinity) - (sb ? sb.getTime() : Infinity);
+      }
+      if (sortMode === 'nameAsc') return String(a.name || '').localeCompare(String(b.name || ''), 'ja');
       // デフォルト表示順: アプローチ回数が少ない順（未連絡=0回が先頭。同数は従来順を維持）
       var ca = state.actionLogs[a.personKey] ? getDisplayApproachCount(state.actionLogs[a.personKey], approachGroupOf(a.assignedTab)) : 0;
       var cb = state.actionLogs[b.personKey] ? getDisplayApproachCount(state.actionLogs[b.personKey], approachGroupOf(b.assignedTab)) : 0;
@@ -3493,7 +3601,10 @@
   function updateTabBadges() {
     var tabs = ['contactWait7', 'within3days', 'unfixed', 'externalHot', 'contactWaitLong', 'hot'];
     tabs.forEach(function(t) {
-      var list = getFilteredCandidates({ tab: t, unactedOnly: true, ignoreFilters: true });
+      var unactedForTab = (t === state.currentTab)
+        ? document.getElementById('filterUnactedOnly').checked
+        : (t !== 'contactWait7');
+      var list = getFilteredCandidates({ tab: t, unactedOnly: unactedForTab });
       var badge = document.getElementById('badge-' + t);
       if (badge) badge.textContent = list.length;
     });
@@ -3515,9 +3626,11 @@
     renderList();
   };
 
+  var protoSearchTimer = null;
   window.onSearchInput = function() {
     state.displayLimit = PAGE_SIZE;
-    renderList();
+    if (protoSearchTimer) clearTimeout(protoSearchTimer);
+    protoSearchTimer = setTimeout(function() { renderList(); }, 200);
   };
 
   window.loadMoreItems = function() {
@@ -3582,12 +3695,12 @@
 
   function updateGuideText() {
     var map = {
-      contactWait7: { title: '【7日以内応募・未接触】の表示ルール', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から7日以内の方を表示します。このタブでは「未対応のみ表示」がデフォルトOFF（全部表示）です。' },
-      within3days: { title: '【3日以内・未FIX】の表示ルール', desc: 'アテンド日から6〜72時間以内で、就業開始が29日以内または空欄の方を表示します。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から営業日で48時間以上たってから表示します（フィルター欄の「全部表示」チェックで制限を外せます）。' },
-      unfixed: { title: '【4日以上未FIX・掘り起こし】の表示ルール', desc: 'FIXシート（Duoのマッチング一覧）に載っている方で、就業開始が29日以内または空欄、シートの変更日時から73〜240時間の方を表示します。変更日時とアテンド日がどちらも240時間以内の方には「新規応募者」フラグが付きます。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から営業日で48時間以上たってから表示します（フィルター欄の「全部表示」チェックで制限を外せます）。' },
-      externalHot: { title: '【激アツ再アプローチ】の表示ルール', desc: '自社応募が存在し、自社応募から14日以上経過していて、自社側が掘り起こし対象ステータス（FIX待ち・FIX除外・FIX辞退・辞退・不通・他社決定）または未接触で、他社応募CSVにも電話番号が一致する直近7日以内の応募があり、その応募の就業開始時期が空白または45日以内の方だけを表示します。他社応募だけの方は自社一覧に追加しません。' },
-      contactWaitLong: { title: '【未接触人材】の表示ルール', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から8日目以降の方を表示します。' },
-      hot: { title: '【掘り起こし】の表示ルール', desc: 'FIX待ち・FIX除外・FIX辞退・辞退・不通・他社決定（自社で内定したことがない方）で、応募から60日以上経過した方を表示します（誘致・アテンドでNGの方、NG理由に懸念がある方、稼働・内定等が決まった方は除きます）。' }
+      contactWait7: { title: '「7日以内応募・未接触」に出る人', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から7日以内の方を表示します。このタブでは「未対応のみ表示」がデフォルトOFF（全部表示）です。' },
+      within3days: { title: '「3日以内・未FIX」に出る人', desc: 'アテンド日から6〜72時間以内で、就業開始が29日以内または空欄の方を表示します。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から営業日で48時間以上たってから表示します（フィルター欄の「全部表示」チェックで制限を外せます）。' },
+      unfixed: { title: '「4日以上未FIX・掘り起こし」に出る人', desc: 'FIXシート（Duoのマッチング一覧）に載っている方で、就業開始が29日以内または空欄、シートの変更日時から73〜240時間の方を表示します。変更日時とアテンド日がどちらも240時間以内の方には「新規応募者」フラグが付きます。猿渡・西村・河添・小名坂がアテンドした方は、最終接触から営業日で48時間以上たってから表示します（フィルター欄の「全部表示」チェックで制限を外せます）。' },
+      externalHot: { title: '「激アツ再アプローチ」に出る人', desc: '自社応募が存在し、自社応募から14日以上経過していて、自社側が掘り起こし対象ステータス（FIX待ち・FIX除外・FIX辞退・辞退・不通・他社決定）または未接触で、他社応募CSVにも電話番号が一致する直近7日以内の応募があり、その応募の就業開始時期が空白または45日以内の方だけを表示します。他社応募だけの方は自社一覧に追加しません。' },
+      contactWaitLong: { title: '「未接触人材」に出る人', desc: '自社応募があり、接触ステータスが未接触対象で、応募日から8日目以降の方を表示します。' },
+      hot: { title: '「掘り起こし」に出る人', desc: 'FIX待ち・FIX除外・FIX辞退・辞退・不通・他社決定（自社で内定したことがない方）で、応募から60日以上経過した方を表示します（誘致・アテンドでNGの方、NG理由に懸念がある方、稼働・内定等が決まった方は除きます）。' }
     };
     var info = map[state.currentTab] || map.contactWait7;
     document.getElementById('guideTitle').textContent = info.title;
@@ -3607,7 +3720,7 @@
       if (c.branch) branches.add(c.branch);
     });
     fillSelect('filterPref', '都道府県：すべて', Array.from(prefs));
-    fillSelect('filterStaff', 'アテンド担当ユーザー：すべて', Array.from(staffs));
+    fillSelect('filterStaff', '担当した人：すべて', Array.from(staffs));
     fillSelect('filterBranch', '担当支店：すべて', Array.from(branches));
   }
 
@@ -3619,18 +3732,21 @@
     if (items.indexOf(prev) !== -1) sel.value = prev;
   }
 
+  window.__protoState = state;
+  window.__protoGetMatchedJobs = getMatchedJobs;
+  window.__protoRefreshModal = refreshModalTextarea;
   window.renderList = function(skipGsi) {
     updateTabBadges();
     var fullList = getFilteredCandidates();
     var visibleList = fullList.slice(0, state.displayLimit);
 
-    document.getElementById('resultCountText').textContent = '該当: ' + fullList.length + '件（表示中: ' + visibleList.length + '件）';
+    document.getElementById('resultCountText').textContent = fullList.length + '件見つかりました（いま' + visibleList.length + '件表示）';
     if (state.jobsReady) {
-      document.getElementById('jobMasterSummary').textContent = '✅ searchOrder連携済：全' + state.searchOrderJobs.length.toLocaleString() + '件' + (state.searchOrderFromCache ? '（キャッシュ）' : '');
+      document.getElementById('jobMasterSummary').textContent = '求人データ：全' + state.searchOrderJobs.length.toLocaleString() + '件' + (state.searchOrderFromCache ? '（前に読み込んだもの）' : '');
     } else {
-      document.getElementById('jobMasterSummary').textContent = '⏳ searchOrder案件データ取得中...';
+      document.getElementById('jobMasterSummary').textContent = '⏳ 求人データを読み込み中…';
     }
-    document.getElementById('autoExcludedSummary').textContent = (state.autoExcludedCount > 0 || state.autoExcludedRevivedCount > 0) ? '（稼働/職見/内定待ち自動除外: ' + state.autoExcludedCount + '件' + (state.autoExcludedRevivedCount > 0 ? '、うち掘り起こし表示: ' + state.autoExcludedRevivedCount + '件' : '') + '）' : '';
+    document.getElementById('autoExcludedSummary').textContent = (state.autoExcludedCount > 0 || state.autoExcludedRevivedCount > 0) ? '（働いている・見学待ち・内定待ちのため出していない人：' + state.autoExcludedCount + '件' + (state.autoExcludedRevivedCount > 0 ? '、うち掘り起こしに出している人：' + state.autoExcludedRevivedCount + '件' : '') + '）' : '';
 
     var pageBox = document.getElementById('paginationBox');
     var loadBtn = document.getElementById('loadMoreBtn');
@@ -3643,7 +3759,7 @@
 
     var container = document.getElementById('candidateList');
     if (visibleList.length === 0) {
-      container.innerHTML = '<div class="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-500 text-xs space-y-2"><p class="font-bold text-sm text-gray-700">該当する追客対象者はありません</p><p>エリア切替（関東 / 全エリア）や「未対応のみ表示」のチェックを外して確認できます。</p></div>';
+      container.innerHTML = '<div class="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-500 text-xs space-y-2"><p class="font-bold text-sm text-gray-700">いまは、条件に合う人がいません</p><p>探し方を変えると出てくるかもしれません。まずは下のボタンで、検索と絞り込みを全部やめてみてください。</p><p><button type="button" onclick="protoClearFilters()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-black">検索と絞り込みを全部やめる</button></p></div>';
       return;
     }
 
@@ -3656,14 +3772,14 @@
       var statusBadgeClass = act.isRemindReady ? 'bg-amber-100 text-amber-800 border-amber-300 animate-pulse' : (act.isActed ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-rose-50 text-rose-700 border-rose-200');
 
       var shiftBadge = jobs.nightMode
-        ? '<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold">🌙 夜勤求人抽出</span>'
-        : '<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-bold">☀️ 日勤求人抽出</span>';
+        ? '<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold">🌙 夜勤の求人</span>'
+        : '<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-bold">☀️ 日勤の求人</span>';
 
       var jobsBoxId = 'jobs-box-' + idx;
       var directHtml = '';
       if (jobs.status === 'ok' && jobs.direct.length > 0) {
         directHtml = '<div class="rounded-lg bg-purple-50/80 border border-purple-200 px-2.5 py-2 text-xs space-y-1">' +
-          '<div class="flex items-center justify-between font-bold text-purple-800"><span>🏠 自宅2km圏内・紹介（直接雇用）</span><span>' + jobs.direct.length + '件</span></div>' +
+          '<div class="flex items-center justify-between font-bold text-purple-800"><span>🏠 家から2km以内・紹介（その施設に直接雇われる求人）</span><span>' + jobs.direct.length + '件</span></div>' +
           jobs.direct.map(function(d) {
             var dfTag = (d.facilityCat && d.facilityCat !== 'その他') ? '<span class="px-1.5 py-0.2 mr-1 rounded bg-white border border-purple-200 text-[10px] font-bold text-purple-800">' + escapeHtml(d.facilityCat) + '</span>' : '';
             return '<div class="flex flex-wrap items-center justify-between gap-1 text-gray-800 border-t border-purple-100 pt-1"><div>' + dfTag + '<span class="font-bold">' + escapeHtml(d.name) + '</span><span class="text-[11px] text-purple-700 ml-1.5">📍 ' + escapeHtml(d.address) + '</span></div><span class="text-[11px] font-black text-purple-700">約' + d.distKm + 'km</span></div>';
@@ -3672,17 +3788,17 @@
 
       var dispHtml = '';
       if (jobs.status === 'loading') {
-        dispHtml = '<div class="rounded-lg bg-gray-50 border border-gray-200 px-2.5 py-2 text-xs text-gray-500">⏳ searchOrder の案件データ・座標辞書を読み込み中...</div>';
+        dispHtml = '<div class="rounded-lg bg-gray-50 border border-gray-200 px-2.5 py-2 text-xs text-gray-500">⏳ 求人データを読み込み中…</div>';
       } else if (jobs.status === 'no_coord') {
-        dispHtml = '<div class="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-2 text-xs text-amber-800">⚠️ 求職者の住所情報から座標を特定できないため、圏内案件を算出できません</div>';
+        dispHtml = '<div class="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-2 text-xs text-amber-800">⚠️ 住所の場所が分からないため、近くの求人を選べません</div>';
       } else if (jobs.dispatch.length === 0) {
-        dispHtml = '<div class="rounded-lg bg-gray-50 border border-gray-200 px-2.5 py-2 text-xs text-gray-600">📍 自宅（' + escapeHtml(c.coordMatched || c.address || '') + '）から30km以内の該当派遣BOは現在0件です</div>';
+        dispHtml = '<div class="rounded-lg bg-gray-50 border border-gray-200 px-2.5 py-2 text-xs text-gray-600">📍 自宅（' + escapeHtml(c.coordMatched || c.address || '') + '）から30km以内に、紹介できる派遣の求人はありません</div>';
       } else {
         var dispTitle = jobs.isFarFallback
-          ? '📍 10km圏内0件のため30km圏内（遠方打診②）から抽出'
-          : '📍 派遣の提示（従来枠2件＋駅近30分枠2件）';
+          ? '📍 近く（10km以内）に求人がないので、30km以内から選んでいます'
+          : '📍 派遣の求人（通常の選び方2件＋駅から30分以内2件）';
         dispHtml = '<div class="rounded-lg ' + (jobs.isFarFallback ? 'bg-amber-50/80 border-amber-300' : 'bg-orange-50/70 border-orange-200') + ' border px-2.5 py-2 text-xs space-y-1">' +
-          '<div class="flex items-center justify-between font-bold ' + (jobs.isFarFallback ? 'text-amber-900' : 'text-orange-800') + '"><span>' + dispTitle + '</span><span>提示 ' + jobs.dispatch.length + '件</span></div>' +
+          '<div class="flex items-center justify-between font-bold ' + (jobs.isFarFallback ? 'text-amber-900' : 'text-orange-800') + '"><span>' + dispTitle + '</span><span>紹介する求人 ' + jobs.dispatch.length + '件</span></div>' +
           jobs.dispatch.map(function(j) {
             var fTag = (j.facilityCat && j.facilityCat !== 'その他') ? '<span class="px-1.5 py-0.2 mr-1 rounded bg-white border border-orange-200 text-[10px] font-bold text-orange-800">' + escapeHtml(j.facilityCat) + '</span>' : '';
             return '<div class="flex flex-wrap items-center justify-between gap-1 text-gray-800 border-t border-orange-100 pt-1"><div>' + fTag + '<span class="font-bold">' + escapeHtml(j.name) + '</span><span class="text-[11px] text-gray-600 ml-1.5">📍 ' + escapeHtml(j.address) + '</span></div><div class="text-[11px] whitespace-nowrap"><span class="font-black text-orange-700">' + ((j.via === 'station' && j.transitMin != null) ? '電車約' + j.transitMin + '分' : '約' + j.distKm + 'km') + '</span><span class="text-gray-500 ml-1.5">BO:' + escapeHtml(j.boDate) + '</span></div></div>';
@@ -3690,10 +3806,10 @@
       }
 
       var jobsSummaryLabel = jobs.status === 'loading'
-        ? '⏳ 候補求人を読込中...'
+        ? '⏳ 紹介できる求人を読み込み中…'
         : (jobs.status === 'no_coord'
-          ? '⚠️ 住所座標未特定（求人詳細を見る）'
-          : '📍 候補求人詳細を見る（派遣' + jobs.dispatch.length + '件' + (jobs.direct.length > 0 ? '・紹介' + jobs.direct.length + '件' : '') + (jobs.isFarFallback ? '／遠方30km②' : '') + '）');
+          ? '⚠️ 住所の場所が分かりません（求人を見る）'
+          : '📍 紹介できる求人を見る（派遣' + jobs.dispatch.length + '件' + (jobs.direct.length > 0 ? '・紹介' + jobs.direct.length + '件' : '') + (jobs.isFarFallback ? '／遠くの求人（30km以内）' : '') + '）');
 
       var collapsibleJobsHtml = '<div class="border ' + (jobs.isFarFallback ? 'border-amber-300 bg-amber-50/50' : 'border-orange-200 bg-orange-50/40') + ' rounded-xl overflow-hidden">' +
         '<button type="button" onclick="toggleConditionBox(' + SQ + jobsBoxId + SQ + ', this)" class="w-full px-3 py-2 flex items-center justify-between text-left text-xs font-bold ' + (jobs.isFarFallback ? 'text-amber-900 hover:bg-amber-100/60' : 'text-orange-900 hover:bg-orange-100/50') + ' transition">' +
@@ -3709,17 +3825,17 @@
         '<span class="font-black text-amber-900">' + escapeHtml(c.activeWarning) + '</span>' +
         '<label class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-amber-400 font-bold text-rose-700 cursor-pointer hover:bg-rose-50">' +
         '<input type="checkbox" onchange="excludeCandidateForever(' + SQ + escapeHtml(c.personKey) + SQ + ')" class="accent-rose-600 w-4 h-4" />' +
-        '<span>本人確定のため永続除外する（全端末共有）</span></label></div>'
+        '<span>本人と確認できたので、ずっと表示しない</span></label></div>'
       ) : '';
 
       var contactLog = state.actionLogs[c.personKey];
       var contactedChecked = !!(contactLog && contactLog.contactedUntil && contactLog.contactedUntil > Date.now());
       var fixFlagHtml = c.fixRecentFlag ? (
         '<div class="bg-sky-50 border border-sky-300 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">' +
-        '<span class="font-black text-sky-900">🆕 新規応募者（変更日時・アテンド日とも240時間以内）</span>' +
+        '<span class="font-black text-sky-900">🆕 新しく応募した人（最近10日以内に動きがあった人）</span>' +
         '<label class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-sky-400 font-bold text-sky-800 cursor-pointer hover:bg-sky-100">' +
         '<input type="checkbox" ' + (contactedChecked ? 'checked ' : '') + 'onchange="toggleContacted(' + SQ + escapeHtml(c.personKey) + SQ + ', this.checked)" class="accent-sky-600 w-4 h-4" />' +
-        '<span>表示不要（30日クールダウン）</span></label></div>'
+        '<span>30日間表示しない</span></label></div>'
       ) : '';
 
       // 「表示不要（30日クールダウン）」チェックを、3日以内／4日以上未FIX／激アツ／未接触／掘り起こしの
@@ -3728,7 +3844,7 @@
         '<div class="bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 flex flex-wrap items-center justify-end gap-2 text-xs">' +
         '<label class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-gray-400 font-bold text-gray-700 cursor-pointer hover:bg-gray-100">' +
         '<input type="checkbox" ' + (contactedChecked ? 'checked ' : '') + 'onchange="toggleContacted(' + SQ + escapeHtml(c.personKey) + SQ + ', this.checked)" class="accent-sky-600 w-4 h-4" />' +
-        '<span>表示不要（30日クールダウン）</span></label></div>'
+        '<span>30日間表示しない</span></label></div>'
       ) : '';
 
       return '<div class="' + (act.isActed ? 'bg-gray-50/90 opacity-90' : 'bg-white') + ' rounded-2xl border ' + (c.activeWarning ? 'border-amber-400 ring-2 ring-amber-200' : 'border-gray-200') + ' p-3.5 sm:p-4 shadow-sm hover:shadow-md transition space-y-2.5 sm:space-y-3">' +
@@ -3738,12 +3854,12 @@
             shiftBadge +
             '<span class="px-2 py-0.5 rounded border font-bold ' + statusBadgeClass + '">' + escapeHtml(act.label) + '</span>' +
             '<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-bold">' + escapeHtml(approachLabelText || '未打診') + '</span>' +
-            (bSt ? '<span class="px-2 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200 font-bold">B列: ' + escapeHtml(bSt) + '</span>' : '') +
+            (bSt ? '<span class="px-2 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200 font-bold">最終ステータス: ' + escapeHtml(bSt) + '</span>' : '') +
             (typeof c.daysUntilStart === 'number' ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">開始まであと' + c.daysUntilStart + '日</span>' : '') +
-            (c.mergedCount > 1 ? '<span class="px-2 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 font-bold">名寄せ: ' + c.mergedCount + '件</span>' : '') +
+            (c.mergedCount > 1 ? '<span class="px-2 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 font-bold">同じ人の応募' + c.mergedCount + '件</span>' : '') +
           '</div>' +
           '<div class="flex flex-wrap items-center gap-1.5 text-[11px]">' +
-            '<button type="button" onclick="openRawRowModal(' + SQ + escapeHtml(c.personKey) + SQ + ')" class="px-2 py-1 rounded bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold">全列データ</button>' +
+            '<button type="button" onclick="openRawRowModal(' + SQ + escapeHtml(c.personKey) + SQ + ')" class="px-2 py-1 rounded bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold">元のデータを全部見る</button>' +
             '<span class="px-2 py-1 rounded bg-zinc-100 text-zinc-500 font-mono">ID: ' + escapeHtml(c.id || '-') + '</span>' +
             '<a href="https://b-style-20260516.duo.arrove.jp/" target="_blank" rel="noopener noreferrer" onclick="copyIdToast(' + SQ + escapeHtml(c.id || '') + SQ + ')" class="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-white font-bold">希望日変更・修正 ↗</a>' +
           '</div>' +
@@ -3754,33 +3870,33 @@
         '<div>' +
           '<div class="flex flex-wrap items-baseline gap-2">' +
             '<h3 class="text-base sm:text-lg font-black text-gray-900">' + escapeHtml(c.name || '氏名不明') + '</h3>' +
-            '<button type="button" onclick="copyPersonField(' + SQ + escapeHtml(c.personKey) + SQ + ', ' + SQ + 'name' + SQ + ')" class="px-2 py-0.5 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-[11px] font-bold">コピー</button>' +
-            '<span class="text-[11px] px-2 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200 font-bold">宛名: ' + escapeHtml(sal.text) + '</span>' +
+            '<button type="button" onclick="copyPersonField(' + SQ + escapeHtml(c.personKey) + SQ + ', ' + SQ + 'name' + SQ + ')" aria-label="名前をコピー" class="px-2 py-0.5 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-[11px] font-bold">コピー</button>' +
+            '<span class="text-[11px] px-2 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200 font-bold">文面の呼び方: ' + escapeHtml(sal.text) + '</span>' +
             '<span class="text-xs text-gray-500">' + escapeHtml(c.kana || '') + (Number.isFinite(dispAge) ? '（' + dispAge + '歳）' : '') + ' ／ ' + escapeHtml(c.address || '住所未登録') + '</span>' +
-            (c.address ? '<button type="button" onclick="copyPersonField(' + SQ + escapeHtml(c.personKey) + SQ + ', ' + SQ + 'address' + SQ + ')" class="px-2 py-0.5 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-[11px] font-bold">コピー</button>' : '') +
+            (c.address ? '<button type="button" onclick="copyPersonField(' + SQ + escapeHtml(c.personKey) + SQ + ', ' + SQ + 'address' + SQ + ')" aria-label="住所をコピー" class="px-2 py-0.5 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-[11px] font-bold">コピー</button>' : '') +
           '</div>' +
           '<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">' +
-            (c.phone ? '<a href="tel:' + normalizePhone(c.phone) + '" class="font-bold text-sky-700 underline">📞 ' + escapeHtml(c.phone) + '</a>' + '<button type="button" onclick="copyPersonField(' + SQ + escapeHtml(c.personKey) + SQ + ', ' + SQ + 'phone' + SQ + ')" class="px-2 py-0.5 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-[11px] font-bold">コピー</button>' : '') +
+            (c.phone ? '<a href="tel:' + normalizePhone(c.phone) + '" class="font-bold text-sky-700 underline">📞 ' + escapeHtml(c.phone) + '</a>' + '<button type="button" onclick="copyPersonField(' + SQ + escapeHtml(c.personKey) + SQ + ', ' + SQ + 'phone' + SQ + ')" aria-label="電話番号をコピー" class="px-2 py-0.5 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-[11px] font-bold">コピー</button>' : '') +
             '<span>応募日: ' + escapeHtml(c.applyDate || '-') + '</span>' +
-            '<span>アテンド日: ' + escapeHtml(c.attendDate || '-') + '</span>' +
+            '<span>担当がついた日: ' + escapeHtml(c.attendDate || '-') + '</span>' +
             '<span>資格: ' + escapeHtml(c.qualification || '-') + '</span>' +
             '<span>担当: ' + escapeHtml(c.staff || '-') + '（' + escapeHtml(c.branch || '-') + '）</span>' +
           '</div>' +
         '</div>' +
         '<div class="border border-gray-200 rounded-xl bg-gray-50/70 overflow-hidden">' +
           '<button type="button" onclick="toggleCandidateConditions(' + SQ + condId + SQ + ', this, ' + SQ + escapeHtml(c.personKey) + SQ + ')" class="w-full px-3 py-2 flex items-center justify-between text-left text-xs font-bold text-gray-700 hover:bg-gray-100 transition">' +
-            '<span>📋 把握済条件・詳細メモを見る（デフォルト非表示）</span><span class="text-gray-400">開く ▼</span>' +
+            '<span>📋 わかっている希望条件・メモを見る</span><span class="text-gray-400">開く ▼</span>' +
           '</button>' +
-          '<div id="' + condId + '" class="hidden px-3 pb-3 pt-1.5 border-t border-gray-200 text-xs text-gray-700 leading-relaxed whitespace-pre-wrap bg-white">' + escapeHtml(c.conditions || '把握済条件の記載なし') + '</div>' +
+          '<div id="' + condId + '" class="hidden px-3 pb-3 pt-1.5 border-t border-gray-200 text-xs text-gray-700 leading-relaxed whitespace-pre-wrap bg-white">' + escapeHtml(c.conditions || '希望条件の記載はありません') + '</div>' +
         '</div>' +
         collapsibleJobsHtml +
         '<div class="grid grid-cols-3 gap-1.5 pt-1">' +
-          '<button type="button" onclick="openMessageModal(' + SQ + escapeHtml(c.personKey) + SQ + ')" class="py-2.5 px-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-orange-400 text-xs font-black transition shadow-sm">文面作成</button>' +
+          '<button type="button" onclick="openMessageModal(' + SQ + escapeHtml(c.personKey) + SQ + ')" class="py-2.5 px-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-orange-400 text-xs font-black transition shadow-sm">送る文面を作る</button>' +
           (act.isActed
-            ? '<button type="button" onclick="undoActionLog(' + SQ + escapeHtml(c.personKey) + SQ + ')" class="py-2.5 px-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold transition">記録取消</button>'
+            ? '<button type="button" onclick="undoActionLog(' + SQ + escapeHtml(c.personKey) + SQ + ')" class="py-2.5 px-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold transition">記録を取り消す</button>'
             : '<button type="button" onclick="quickMarkDone(' + SQ + escapeHtml(c.personKey) + SQ + ')" class="py-2.5 px-2 rounded-xl bg-white hover:bg-orange-50 text-gray-900 border border-gray-300 hover:border-orange-400 text-xs font-black transition">記録をつける</button>'
           ) +
-          '<button type="button" onclick="markNgOrWorking(' + SQ + escapeHtml(c.personKey) + SQ + ')" class="py-2.5 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 hover:border-rose-400 text-[11px] sm:text-xs font-black transition">🚫 人物NG・現稼働</button>' +
+          '<button type="button" onclick="markNgOrWorking(' + SQ + escapeHtml(c.personKey) + SQ + ')" class="py-2.5 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 hover:border-rose-400 text-[11px] sm:text-xs font-black transition">🚫 この人は対象外にする</button>' +
         '</div>' +
       '</div>';
     }).join('');
@@ -3811,7 +3927,7 @@
     var c = state.mergedCandidates.find(function(x) { return x.personKey === personKey; });
     if (!c) return;
     if (detailStateForCandidate(c) === 'ready') {
-      el.textContent = c.conditions || '把握済条件の記載なし';
+      el.textContent = c.conditions || '希望条件の記載はありません';
       attachExternalSummary(el, c);
       return;
     }
@@ -3820,7 +3936,7 @@
       var el2 = document.getElementById(id);
       if (!el2) return;
       if (ok) {
-        el2.textContent = c.conditions || '把握済条件の記載なし';
+        el2.textContent = c.conditions || '希望条件の記載はありません';
         attachExternalSummary(el2, c);
       } else {
         el2.innerHTML = '⚠️ 詳細の読み込みに失敗しました。<button type="button" class="underline font-bold text-sky-700 ml-1" onclick="retryCandidateConditions(' + SQ + id + SQ + ', ' + SQ + personKey + SQ + ')">再試行</button>';
@@ -3836,7 +3952,7 @@
     ensureDetailForCandidate(c).then(function(ok) {
       var el2 = document.getElementById(id);
       if (!el2) return;
-      if (ok) { el2.textContent = c.conditions || '把握済条件の記載なし'; attachExternalSummary(el2, c); }
+      if (ok) { el2.textContent = c.conditions || '希望条件の記載はありません'; attachExternalSummary(el2, c); }
       else el2.textContent = '⚠️ 詳細の読み込みに失敗しました。通信環境を確認して、もう一度開き直してください。';
     });
   };
@@ -4081,12 +4197,12 @@
       var nightLocked = !!c.isNightDefault;
       nightCheck.checked = nightLocked || globalNight;
       nightCheck.disabled = nightLocked;
-      nightCheck.title = nightLocked ? '元データAY列が〇のため、夜勤求人に固定されています' : '';
+      nightCheck.title = nightLocked ? '元データで夜勤希望のため、夜勤の求人に固定されています' : '';
       var nightLabel = nightCheck.closest('label');
       if (nightLabel) {
         nightLabel.classList.toggle('opacity-70', nightLocked);
         var nightText = nightLabel.querySelector('span');
-        if (nightText) nightText.textContent = nightLocked ? '🌙 夜勤求人（AY列〇のため固定）' : '🌙 夜勤求人';
+        if (nightText) nightText.textContent = nightLocked ? '🌙 夜勤の求人（希望が夜勤のため固定）' : '🌙 夜勤の求人を入れる';
       }
     }
 
@@ -4095,9 +4211,9 @@
     var tabLabelMap = { contactWait7: '7日以内応募・未接触', within3days: '3日以内・未FIX', unfixed: '4日以上未FIX・掘り起こし', externalHot: '激アツ再アプローチ', contactWaitLong: '未接触人材', hot: '掘り起こし' };
     var tabBadgeEl = document.getElementById('modalTabBadge');
     if (tabBadgeEl) tabBadgeEl.textContent = tabLabelMap[c.assignedTab] || '追客';
-    document.getElementById('modalCandidateName').textContent = c.name + '（' + (c.branch || '-') + '）｜アプローチ' + (state.actionLogs[c.personKey] ? getDisplayApproachCount(state.actionLogs[c.personKey], approachGroupOf(c.assignedTab)) : 0) + '回';
+    document.getElementById('modalCandidateName').textContent = c.name + '（' + (c.branch || '-') + '）｜これまで連絡' + (state.actionLogs[c.personKey] ? getDisplayApproachCount(state.actionLogs[c.personKey], approachGroupOf(c.assignedTab)) : 0) + '回';
     var salApproach = formatApproachLabel(c, true);
-    document.getElementById('modalSalutationInfo').textContent = (salApproach ? salApproach + '｜' : '') + (state.modalTemplateStep === 0 ? '1回目は求人打診' : '次は' + state.modalTemplateStep + '回目テンプレ');
+    document.getElementById('modalSalutationInfo').textContent = (salApproach ? salApproach + '｜' : '') + (state.modalTemplateStep === 0 ? '1回目は求人の紹介' : '次は' + state.modalTemplateStep + '回目の文面');
 
     var shuffleBox = document.getElementById('shuffleReasonBox');
     if (c.assignedTab === 'within3days') {
@@ -4128,7 +4244,7 @@
       var nightCheck = document.getElementById('modalNightShiftCheck');
       if (nightCheck) nightCheck.checked = eff.night;
       if (noteEl) {
-        noteEl.textContent = 'シフト判定: ' + (eff.source === 'ext-adopt' ? '他社の応募' : '応募日の新しい他社') +
+        noteEl.textContent = '日勤・夜勤の決め方: ' + (eff.source === 'ext-adopt' ? '他社の応募' : '応募日の新しい他社') +
           '（' + (eff.ext && eff.ext.applyDate ? eff.ext.applyDate : '日付不明') + '・' + (eff.night ? '夜勤' : '日勤') + '）を採用';
         noteEl.classList.remove('hidden');
       }
@@ -4151,7 +4267,7 @@
         return;
       }
       if (noteEl) {
-        noteEl.textContent = '住所: 他社の応募' + (ea.company ? '（' + ea.company + (ea.applyDate ? '・' + ea.applyDate + '応募' : '') + '）' : '') + 'の住所で候補を検索しています：' + ea.address;
+        noteEl.textContent = '住所: 他社の応募' + (ea.company ? '（' + ea.company + (ea.applyDate ? '・' + ea.applyDate + '応募' : '') + '）' : '') + 'の住所で近くの求人を探しています：' + ea.address;
         noteEl.classList.remove('hidden');
       }
       refreshModalTextarea();
@@ -4325,7 +4441,7 @@
       } else if (shouldAutoPush && !state.settings.ghToken) {
         showPopup('インポート完了！（GitHub未連携）', 'ファイル名：' + file.name + LF + '全 ' + headers.length + ' 列・' + candidates.length + ' 件を読み込みました。' + LF + '※スマホとも自動同期するには上部の「🚀 GitHub同期」からTokenを1度保存してください。');
       } else {
-        showPopup('インポート完了！', 'ファイル名：' + file.name + LF + '全 ' + headers.length + ' 列・' + candidates.length + ' 件を読み込みました。');
+        showPopup('取り込みました', 'ファイル名：' + file.name + LF + '全 ' + headers.length + ' 列・' + candidates.length + ' 件を読み込みました。');
       }
     };
     reader.readAsArrayBuffer(file);
@@ -5119,11 +5235,11 @@
   };
 
   window.clearActionHistory = function() {
-    if (!confirm('送信履歴・30日クールダウン履歴をリセットしますか？')) return;
+    if (!confirm('送った記録と、30日間表示しない設定を全部消しますか？')) return;
     state.actionLogs = {};
     saveActionLogs();
     renderList(true);
-    showPopup('履歴をリセットしました', 'すべての送信・クールダウン履歴を初期化しました。');
+    showPopup('記録を消しました', '送った記録と、表示しない期間を消しました。');
   };
 
   function getExportTargetList() {
@@ -5230,7 +5346,7 @@
     var blob = new Blob([bom, csvLines.join(CRLF)], { type: 'text/csv;charset=utf-8;' });
     var fileName = '追客リスト_' + areaLabel + '_' + tabLabel + '_' + list.length + '件_' + dateStr + '.csv';
     triggerDownload(blob, fileName);
-    showPopup('エクスポート完了！', 'ファイル名：' + fileName + LF + '対象 ' + list.length + ' 件をExcel対応CSVとしてダウンロードしました。');
+    showPopup('CSVを保存しました', 'ファイル名：' + fileName + LF + '対象 ' + list.length + ' 件をExcel対応CSVとしてダウンロードしました。');
   }
 
   function csvEscape(val) {
@@ -5294,7 +5410,7 @@
     state.settings.ghToken = document.getElementById('ghTokenInput').value.trim();
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
     syncHistoryFromGithub(false);
-    showPopup('GitHub設定を保存しました', '設定を保存し、端末間の完了・除外履歴同期を有効化しました。');
+    showPopup('設定を保存しました', 'みんなで記録を共有できるようになりました。');
   };
 
   window.pushDataJsToGithub = async function(isAutoFromCsv, csvFileName, rowCount) {
@@ -5559,6 +5675,264 @@
     }
   }, 150000);
 })();
+</script>
+<script>
+// 表示層オーバーレイ: バッジ階層化・フィルターchip・文面モーダル整理。
+// 分類・案件選定・文面生成のロジックには触れない（生成済み文面の行操作のみ）。
+(function () {
+  'use strict';
+  function tierBadges(root) {
+    (root || document).querySelectorAll('#candidateList > div > div:first-child span').forEach(function (s) {
+      if (SUB_BADGE.test(s.textContent.trim())) s.classList.add('proto-badge-sub');
+    });
+  }
+
+  // ---- フィルター適用中 chip ----
+  function chipData() {
+    var out = [];
+    var q = document.getElementById('searchInput');
+    if (q && q.value.trim()) out.push({ label: '検索：「' + q.value.trim() + '」', clear: function () { q.value = ''; window.onSearchInput(); } });
+    [['filterPref', '都道府県'], ['filterStaff', '担当した人'], ['filterBranch', '担当支店']].forEach(function (p) {
+      var el = document.getElementById(p[0]);
+      if (el && el.value) out.push({ label: p[1] + ': ' + el.value, clear: function () { el.value = ''; window.resetPageAndRender(); } });
+    });
+    var other = document.getElementById('filterRoleOther');
+    if (other && other.checked) out.push({ label: '職種：その他も含む', clear: function () { other.checked = false; window.resetPageAndRender(); } });
+    ['filterRoleCare', 'filterRoleNurse'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && !el.checked) out.push({ label: '職種：' + (id === 'filterRoleCare' ? '介護' : '看護') + 'を出していない',
+        clear: function () { el.checked = true; window.resetPageAndRender(); } });
+    });
+    var unacted = document.getElementById('filterUnactedOnly');
+    if (unacted && unacted.checked) out.push({ label: 'まだ対応していない人だけ',
+      clear: function () { unacted.checked = false; window.resetPageAndRender(); } });
+    var showAll = document.getElementById('showAllContact');
+    if (showAll && showAll.checked) out.push({ label: '最近連絡した人も出す',
+      clear: function () { showAll.checked = false; window.onShowAllContactToggle(); } });
+    var sort = document.getElementById('protoSort');
+    if (sort && sort.value !== 'default') out.push({ label: sort.options[sort.selectedIndex].text,
+      clear: function () { sort.value = 'default'; window.resetPageAndRender(); } });
+    return out;
+  }
+  function renderChips() {
+    var box = document.getElementById('protoChips');
+    if (!box) return;
+    var chips = chipData();
+    box.innerHTML = '';
+    if (!chips.length) { box.style.display = 'none';
+      var fb0 = document.getElementById('btnToggleFilters');
+      if (fb0) fb0.textContent = '絞り込み ▼'; return; }
+    box.style.display = 'flex';
+    var head = document.createElement('span');
+    head.textContent = 'いまの絞り込み：';
+    head.style.cssText = 'font-size:12.5px;font-weight:800;color:#007a36';
+    box.appendChild(head);
+    chips.forEach(function (c) {
+      var s = document.createElement('span'); s.className = 'proto-chip'; s.textContent = c.label;
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', c.label + 'をやめる');
+      b.onclick = function () { c.clear(); setTimeout(renderChips, 60); };
+      s.appendChild(b); box.appendChild(s);
+    });
+    var all = document.createElement('button');
+    all.type = 'button'; all.textContent = '全部やめる';
+    all.style.cssText = 'font-size:12.5px;font-weight:800;text-decoration:underline;color:#007a36';
+    all.onclick = function () { chips.forEach(function (c) { c.clear(); }); setTimeout(renderChips, 60); };
+    box.appendChild(all);
+    var fb = document.getElementById('btnToggleFilters');
+    if (fb) fb.textContent = chips.length ? '絞り込み中 ' + chips.length + '件 ▼' : '絞り込み ▼';
+  }
+  // 0件画面の「全部やめる」ボタン用
+  window.protoClearFilters = function () {
+    var q = document.getElementById('searchInput'); if (q) q.value = '';
+    ['filterPref', 'filterStaff', 'filterBranch'].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.value = '';
+    });
+    var care = document.getElementById('filterRoleCare'); if (care) care.checked = true;
+    var nurse = document.getElementById('filterRoleNurse'); if (nurse) nurse.checked = true;
+    var other = document.getElementById('filterRoleOther'); if (other) other.checked = false;
+    var unacted = document.getElementById('filterUnactedOnly'); if (unacted) unacted.checked = false;
+    var sort = document.getElementById('protoSort'); if (sort) sort.value = 'default';
+    if (window.resetPageAndRender) window.resetPageAndRender();
+    setTimeout(renderChips, 60);
+  };
+
+  // ---- 文面モーダル: 段の明示＋案件カード（個別除外・順序入れ替え） ----
+  var excludedJobs = {}; // name -> true（表示層のみ。選定結果そのものは変えない）
+  var jobOrder = null;
+  function currentJobs() {
+    try {
+      var st = window.__protoState, fn = window.__protoGetMatchedJobs;
+      if (!st || !fn || !st.modalTarget) return null;
+      var nightEl = document.getElementById('modalNightShiftCheck');
+      var night = !!st.modalTarget.isNightDefault || (nightEl ? nightEl.checked : false);
+      return fn(st.modalTarget, night);
+    } catch (e) { return null; }
+  }
+  function removeJobLinesFromText(name) {
+    var ta = document.getElementById('modalMessageText');
+    if (!ta || !name) return;
+    ta.value = ta.value.split('\n').filter(function (line) { return line.indexOf(name) === -1; }).join('\n');
+  }
+  function regenerateAndReapply() {
+    if (window.__protoRefreshModal) window.__protoRefreshModal();
+    Object.keys(excludedJobs).forEach(function (name) { if (excludedJobs[name]) removeJobLinesFromText(name); });
+    renderJobsPanel(); renderStepInfo();
+  }
+  function swapJobLines(a, b) {
+    var ta = document.getElementById('modalMessageText');
+    if (!ta) return;
+    var lines = ta.value.split('\n');
+    var ia = lines.findIndex(function (l) { return l.indexOf(a) !== -1; });
+    var ib = lines.findIndex(function (l) { return l.indexOf(b) !== -1; });
+    if (ia === -1 || ib === -1) return;
+    var tmp = lines[ia]; lines[ia] = lines[ib]; lines[ib] = tmp;
+    ta.value = lines.join('\n');
+  }
+  function renderJobsPanel() {
+    var panel = document.getElementById('protoJobsPanel');
+    if (!panel) return;
+    var jobs = currentJobs();
+    if (!jobs || (!jobs.dispatch.length && !jobs.direct.length)) {
+      panel.innerHTML = '<div style="font-weight:800;color:#007a36">文面に入れる求人</div>' +
+        '<div style="font-size:13px;color:#6b7280;margin-top:4px">この文面に入れる求人はありません。</div>';
+      return;
+    }
+    var list = jobs.dispatch.map(function (j) { return { j: j, kind: '派遣' }; })
+      .concat(jobs.direct.map(function (j) { return { j: j, kind: '直接雇用' }; }));
+    Object.keys(excludedJobs).forEach(function (name) {
+      if (excludedJobs[name] && excludedJobs[name].j &&
+          !list.some(function (x) { return x.j.name === name; })) list.push(excludedJobs[name]);
+    });
+    if (jobOrder) {
+      list.sort(function (x, y) {
+        var ix = jobOrder.indexOf(x.j.name), iy = jobOrder.indexOf(y.j.name);
+        return (ix === -1 ? 99 : ix) - (iy === -1 ? 99 : iy);
+      });
+    }
+    panel.innerHTML = '<div style="font-weight:800;color:#007a36">文面に入れる求人 ' + list.length +
+      '件（送る前に確認できます。1件ずつ外せます）</div>';
+    list.forEach(function (item, idx) {
+      var j = item.j, ex = !!excludedJobs[j.name];
+      var row = document.createElement('div');
+      row.className = 'proto-job' + (ex ? ' excluded' : '');
+      var meta = [item.kind, j.facilityCat || '', (j.distKm != null ? '約' + j.distKm + 'km' : ''),
+        (j.transitMin != null ? '電車約' + j.transitMin + '分' : ''), (j.boDate ? 'BO日:' + j.boDate : '')]
+        .filter(Boolean).join(' / ');
+      var left = document.createElement('div');
+      left.innerHTML = '<div style="font-weight:800"></div><div style="color:#6b7280;font-size:12.5px"></div>';
+      left.children[0].textContent = (idx + 1) + '. ' + j.name;
+      left.children[1].textContent = meta;
+      var btns = document.createElement('div');
+      btns.style.cssText = 'display:flex;gap:4px;flex-shrink:0';
+      function mk(label, fn, aria) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = fn;
+        if (aria) b.setAttribute('aria-label', aria); return b;
+      }
+      btns.appendChild(mk('↑ 上へ', function () {
+        if (idx === 0) return;
+        jobOrder = list.map(function (x) { return x.j.name; });
+        var t = jobOrder[idx - 1]; jobOrder[idx - 1] = jobOrder[idx]; jobOrder[idx] = t;
+        swapJobLines(list[idx].j.name, list[idx - 1].j.name); renderJobsPanel();
+      }, j.name + 'を上へ動かす'));
+      btns.appendChild(mk('↓ 下へ', function () {
+        if (idx === list.length - 1) return;
+        jobOrder = list.map(function (x) { return x.j.name; });
+        var t = jobOrder[idx + 1]; jobOrder[idx + 1] = jobOrder[idx]; jobOrder[idx] = t;
+        swapJobLines(list[idx].j.name, list[idx + 1].j.name); renderJobsPanel();
+      }, j.name + 'を下へ動かす'));
+      btns.appendChild(mk(ex ? '戻す' : '外す', function () {
+        excludedJobs[j.name] = !ex ? { j: j, kind: item.kind } : false;
+        if (excludedJobs[j.name]) { removeJobLinesFromText(j.name); renderJobsPanel(); }
+        else regenerateAndReapply();
+      }));
+      if (idx === 0) { btns.children[0].disabled = true; btns.children[0].style.opacity = '.35'; }
+      if (idx === list.length - 1) { btns.children[1].disabled = true; btns.children[1].style.opacity = '.35'; }
+      row.appendChild(left); row.appendChild(btns);
+      panel.appendChild(row);
+    });
+    var note = document.createElement('div');
+    note.style.cssText = 'font-size:12px;color:#6b7280;margin-top:6px';
+    note.textContent = '※ 外したり順番を変えたりしても、求人の選び方そのものは変わりません。別の求人への入れ替えはまだできません。';
+    panel.appendChild(note);
+  }
+  function renderStepInfo() {
+    var el = document.getElementById('protoStepInfo');
+    if (!el) return;
+    var st = window.__protoState;
+    var mode = document.getElementById('btnModeShort');
+    var isShort = mode && /bg-zinc-900/.test(mode.className);
+    var stepLabel = '求人の紹介';
+    [['btnTplAuto', null], ['btnTpl1', '1回目'], ['btnTpl2', '2回目'], ['btnTpl3', '3回目'], ['btnTpl4', '4回目以降']]
+      .forEach(function (p) {
+        var b = document.getElementById(p[0]);
+        if (b && /bg-zinc-900/.test(b.className)) stepLabel = p[1] || '求人の紹介';
+      });
+    el.textContent = 'いま選んでいる文面：' + (isShort ? 'SMS短縮版（短い文面）' : '通常版（くわしい文面）') +
+      ' ／ 文面の種類：' + stepLabel;
+  }
+  var lastModalKey = null;
+  function watchModal() {
+    var modal = document.getElementById('msgModal');
+    if (!modal || modal.classList.contains('hidden')) return;
+    var st = window.__protoState;
+    var key = st && st.modalTarget ? st.modalTarget.personKey : null;
+    if (key !== lastModalKey) { lastModalKey = key; excludedJobs = {}; jobOrder = null; }
+    renderJobsPanel(); renderStepInfo();
+  }
+
+  function init() {
+    tierBadges(document); renderChips();
+    document.querySelectorAll('button').forEach(function (b) {
+      if (b.textContent.trim() === '×' && !b.getAttribute('aria-label')) b.setAttribute('aria-label', '閉じる');
+      if (b.textContent.trim() === '⚙️') b.setAttribute('aria-label', 'その他のメニュー');
+    });
+    function markTabs() {
+      document.querySelectorAll('header nav button').forEach(function (b) {
+        if (b.classList.contains('tab-active')) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      });
+    }
+    markTabs();
+    document.querySelectorAll('header nav button').forEach(function (b) {
+      b.addEventListener('click', function () { setTimeout(markTabs, 30); });
+    });
+    var guideBtn = document.querySelector('button[onclick="toggleGuide()"]');
+    if (guideBtn) guideBtn.addEventListener('click', function () {
+      setTimeout(function () {
+        var body = document.getElementById('guideBody');
+        guideBtn.textContent = body && !body.classList.contains('hidden')
+          ? 'このタブに出る人を閉じる' : 'このタブに出る人を見る';
+      }, 30);
+    });
+    var list = document.getElementById('candidateList');
+    if (list) new MutationObserver(function () { tierBadges(list); renderChips(); })
+      .observe(list, { childList: true });
+    var rc = document.getElementById('resultCountText');
+    if (rc) new MutationObserver(renderChips).observe(rc, { childList: true, characterData: true, subtree: true });
+    ['searchInput', 'filterPref', 'filterStaff', 'filterBranch', 'filterRoleCare', 'filterRoleNurse',
+     'filterRoleOther', 'protoSort', 'filterUnactedOnly', 'showAllContact'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.addEventListener('input', renderChips); el.addEventListener('change', renderChips); }
+    });
+    var modal = document.getElementById('msgModal');
+    if (modal) new MutationObserver(watchModal).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    ['btnModeNormal', 'btnModeShort', 'btnTplAuto', 'btnTpl1', 'btnTpl2', 'btnTpl3', 'btnTpl4',
+     'modalNightShiftCheck'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', function () { setTimeout(function () { renderJobsPanel(); renderStepInfo(); }, 80); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach(function (m) {
+          if (window.closeModal) window.closeModal(m.id);
+        });
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
 </script>
 </body>
 </html>
