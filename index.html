@@ -238,6 +238,10 @@ header nav button span:first-child{overflow-wrap:anywhere}
       <button type="button" onclick="switchTab('hot')" id="tab-hot" class="tab-inactive py-2 px-2 whitespace-nowrap flex items-center gap-1 transition"><span title="前に応募した人に、改めて連絡する人">掘り起こし</span><span id="badge-hot" class="px-1.5 py-0.2 text-[10px] rounded-full bg-zinc-800 text-zinc-300 font-bold">0</span></button>
     </nav>
     <div class="max-w-7xl mx-auto px-2 sm:px-6 pb-1.5 text-[11px] text-gray-500">数字は、そのタブを開いたときに出る人数です</div>
+    <div id="dataLoadBar" role="status" aria-live="polite" style="background:#fff7ed;border-top:1px solid #fed7aa;color:#9a3412;padding:6px 10px;font-size:12px;font-weight:700">
+      <div id="dataLoadText">応募者のデータを読み込んでいます…</div>
+      <div style="height:6px;background:#ffedd5;border-radius:999px;margin-top:4px;overflow:hidden"><div id="dataLoadFill" style="height:100%;width:0%;background:#ea580c;border-radius:999px;transition:width .3s"></div></div>
+    </div>
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 py-2.5 sm:py-4 space-y-2.5">
@@ -327,7 +331,7 @@ header nav button span:first-child{overflow-wrap:anywhere}
 
     <div id="resultBar" class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600"><span class="section-band band-people" style="margin:0">声をかける人を選ぶ</span>
       <div class="flex flex-wrap items-center gap-2">
-        <span class="font-bold text-gray-900" id="resultCountText">該当: 0件</span>
+        <span class="font-bold text-gray-900" id="resultCountText">読み込み中…</span>
         <span class="text-gray-400">|</span>
         <span id="jobMasterSummary" class="font-semibold text-emerald-700">求人データを読み込み中…</span>
         <span id="gsiStatusSummary" class="text-sky-700 font-medium"></span>
@@ -1669,7 +1673,7 @@ header nav button span:first-child{overflow-wrap:anywhere}
 
   // ===== 軽量化データ形式 v2 (2026-11-22 本格版) =====
   // 本体データを data-manifest.json + data-chunk-N.json (軽量レコード) に分割し、
-  // 最初のチャンクだけで先行表示する。残りは裏で順次読み込み、件数・タブ・一覧を逐次更新する。
+  // 最新の応募者が入る最後のチャンクから逆順に読み、先行表示する。残りは裏で順次読み込む。
   // rawRow の大半と conditions は data-detail-N.json に分離し、起動時には読み込まない。
   // 候補者の詳細 (全列モーダル / 把握済条件) を開いたときに、その人の属するチャンクの
   // 詳細ファイルだけを遅延ロードし、チャンク内の位置対応で候補者レコードへマージする。
@@ -1770,7 +1774,23 @@ header nav button span:first-child{overflow-wrap:anywhere}
   }
   function v2Sleep(ms) { return new Promise(function(res) { setTimeout(res, ms); }); }
 
-  // 新形式ローダー: manifest → チャンク逐次読込 (逐次 processCandidates で先行表示)。
+  // 読み込み中表示（スマホでも常に見える帯）。loaded<0 または全件そろったら隠す。
+  // 従来の読込中バッジはスマホでは折りたたみメニューの中で見えなかった。
+  function updateDataLoadBar(loaded, total) {
+    var bar = document.getElementById('dataLoadBar');
+    if (!bar) return;
+    if (loaded < 0 || (total > 0 && loaded >= total)) { bar.style.display = 'none'; return; }
+    bar.style.display = '';
+    var text = document.getElementById('dataLoadText');
+    var fill = document.getElementById('dataLoadFill');
+    if (text) text.textContent = total > 0
+      ? ('最新の応募者から表示しています。読み込み中 ' + loaded.toLocaleString() + ' / ' + total.toLocaleString() + '人（タブの数字は、読み込み終わるまで増えます）')
+      : '応募者のデータを読み込んでいます…';
+    if (fill) fill.style.width = (total > 0 ? Math.round(loaded / total * 100) : 0) + '%';
+  }
+  window.__updateDataLoadBar = updateDataLoadBar;
+
+  // 新形式ローダー: manifest → 最新チャンクから逆順に逐次読込 (先行表示)。
   // manifest が無い/壊れている場合は false を返し、呼び出し側が従来形式へフォールバックする。
   async function loadChunkedDataFromServer(quiet) {
     if (v2State.loading) return true;
@@ -1785,7 +1805,10 @@ header nav button span:first-child{overflow-wrap:anywhere}
     if (!manifest || manifest.format !== 2 || !Array.isArray(manifest.chunks) || !manifest.chunks.length) return false;
     var sig = [manifest.updatedAt || '', manifest.total || 0, manifest.firstId || '', manifest.lastId || ''].join('_');
     if (v2State.active && v2State.allChunksLoaded && sig === state.lastSyncedDataSig) return true;
+    // 既に全件を表示中（裏の再同期）のときは、途中の件数で一覧を差し替えない。
+    var hadFullData = !!(v2State.allChunksLoaded && state.rawCandidates && state.rawCandidates.length);
     v2State.loading = true;
+    v2State.allChunksLoaded = false;
     v2State.active = true;
     v2State.detailsLoaded = false;
     v2State.detailsPromise = null;
@@ -1799,33 +1822,43 @@ header nav button span:first-child{overflow-wrap:anywhere}
     v2State.total = manifest.total || 0;
     v2State.loaded = 0;
     state.csvHeaders = manifest.headers || [];
-    var all = [];
+    // チャンクは応募日の古い順に並んでいる（実データ確認 2026-12-12: 最後の
+    // チャンクに最新の応募者が入る）。最後のチャンクから逆順に読み、先に表示する。
+    // レコードは本来の位置へ入れるため、詳細ファイルとの位置対応と、
+    // 全件そろった後の並び・統合・分類結果は従来と同一になる。
+    var all = new Array(manifest.total || (manifest.chunks.length * V2_CHUNK_SIZE));
     v2State.recordsRef = all;
+    updateDataLoadBar(0, manifest.total || 0);
+    var loadedCount = 0;
     try {
-      for (var ci = 0; ci < manifest.chunks.length; ci++) {
+      for (var order = 0; order < manifest.chunks.length; order++) {
+        var ci = manifest.chunks.length - 1 - order;
         var cj = await v2FetchJson(base + manifest.chunks[ci]);
-        if (!cj || !Array.isArray(cj.records)) { v2State.loading = false; return false; }
-        for (var ri = 0; ri < cj.records.length; ri++) all.push(cj.records[ri]);
-        v2State.loaded = all.length;
-        var isLast = ci === manifest.chunks.length - 1;
+        if (!cj || !Array.isArray(cj.records)) { v2State.loading = false; updateDataLoadBar(-1, 0); return false; }
+        var offset = ci * (manifest.chunkSize || V2_CHUNK_SIZE);
+        for (var ri = 0; ri < cj.records.length; ri++) all[offset + ri] = cj.records[ri];
+        loadedCount += cj.records.length;
+        v2State.loaded = loadedCount;
+        var isLast = order === manifest.chunks.length - 1;
         var label = isLast
-          ? ('✅ 最新同期済 (' + (manifest.updatedAt || '') + ' / ' + all.length + '件)')
-          : ('🔄 読込中 ' + all.length.toLocaleString() + '/' + (manifest.total || all.length).toLocaleString() + '件');
+          ? ('✅ 最新同期済 (' + (manifest.updatedAt || '') + ' / ' + loadedCount + '件)')
+          : ('🔄 読込中 ' + loadedCount.toLocaleString() + '/' + (manifest.total || loadedCount).toLocaleString() + '件');
         v2State.lastLabel = label;
-        if (ci === 0 || isLast) {
-          processCandidates(all, label);
+        updateDataLoadBar(loadedCount, manifest.total || loadedCount);
+        if (isLast || (order === 0 && !hadFullData)) {
+          // 最新チャンクだけで先行表示し、全件そろったら最終表示にする。
+          // 途中チャンクでは全件再処理 (統合・分類・描画) をしない (2026-11-23 高速化)。
+          processCandidates(all.filter(Boolean), label);
         } else {
-          // 途中チャンクでは全件再処理 (統合・分類・描画) をせず、件数表示だけ更新する。
-          // 全件処理は先頭チャンク (先行表示) と最終チャンクの2回だけ (2026-11-23 高速化)。
           var loadBadge = document.getElementById('dataSourceBadge');
           if (loadBadge) loadBadge.textContent = label;
           var loadMobBadge = document.getElementById('mobileDataBadge');
           if (loadMobBadge) loadMobBadge.textContent = 'データ：' + label;
         }
-        if (!isLast) await v2Sleep(30);
       }
     } catch (e) {
       v2State.loading = false;
+      updateDataLoadBar(-1, 0);
       return false;
     }
     state.lastSyncedDataSig = sig;
@@ -1833,7 +1866,7 @@ header nav button span:first-child{overflow-wrap:anywhere}
     v2State.loading = false;
     idbSet(STORAGE_KEYS.CANDIDATE_CACHE, {
       format: 2, updatedAt: manifest.updatedAt || '', sig: sig,
-      headers: state.csvHeaders, candidates: all, manifest: manifest, base: base
+      headers: state.csvHeaders, candidates: all.filter(Boolean), manifest: manifest, base: base
     });
     // 詳細ファイルはここでは読まない (詳細を開いた人のチャンクだけ遅延ロードする)。
     return true;
@@ -1856,12 +1889,13 @@ header nav button span:first-child{overflow-wrap:anywhere}
   function v2RecordPosOfCandidate(c) {
     var ref = v2State.recordsRef;
     if (!c || !ref || !c.rawRow) return -1;
-    if (!v2State.indexByRawRow || v2State.indexRef !== ref || v2State.indexLen !== ref.length) {
+    var loadedNow = v2State.loaded || ref.length;
+    if (!v2State.indexByRawRow || v2State.indexRef !== ref || v2State.indexLen !== loadedNow) {
       var m = new Map();
       for (var i = 0; i < ref.length; i++) { if (ref[i] && ref[i].rawRow) m.set(ref[i].rawRow, i); }
       v2State.indexByRawRow = m;
       v2State.indexRef = ref;
-      v2State.indexLen = ref.length;
+      v2State.indexLen = loadedNow;
     }
     var pos = v2State.indexByRawRow.get(c.rawRow);
     return (typeof pos === 'number') ? pos : -1;
@@ -1906,7 +1940,7 @@ header nav button span:first-child{overflow-wrap:anywhere}
     var p = (async function() {
       try {
         var dj = await v2FetchJson(base + manifest.details[di]);
-        if (state.rawCandidates !== ref || v2State.recordsRef !== ref) return false; // データが差し替わったら中断
+        if (v2State.recordsRef !== ref) return false; // データが差し替わったら中断（先行表示中も詳細は読める）
         if (dj && Array.isArray(dj.records)) {
           var offset = di * (manifest.chunkSize || V2_CHUNK_SIZE);
           dj.records.forEach(function(det, i) { mergeDetailIntoRecord(ref[offset + i], det); });
@@ -1968,7 +2002,9 @@ header nav button span:first-child{overflow-wrap:anywhere}
     loadFixData();
     var ok = await loadChunkedDataFromServer(quiet);
     if (ok) return true;
-    return syncLegacyDataJsFromServer(quiet);
+    var legacyOk = await syncLegacyDataJsFromServer(quiet);
+    if (!legacyOk && state.rawCandidates && state.rawCandidates.length) updateDataLoadBar(-1, 0);
+    return legacyOk;
   };
 
   function fetchFreshDataJsScript(targetUrl) {
@@ -2050,6 +2086,7 @@ header nav button span:first-child{overflow-wrap:anywhere}
           updatedAt: remotePayload.updatedAt || '', sig: remoteSig,
           headers: state.csvHeaders, candidates: remotePayload.demoCandidates
         });
+        updateDataLoadBar(-1, 0);
         processCandidates(remotePayload.demoCandidates, label);
         if (window.__v2State) { window.__v2State.active = false; window.__v2State.detailsLoaded = true; }
       } else {
@@ -2102,6 +2139,7 @@ header nav button span:first-child{overflow-wrap:anywhere}
     if (cached && Array.isArray(cached.candidates) && cached.candidates.length) {
       state.csvHeaders = cached.headers || [];
       state.lastSyncedDataSig = cached.sig || '';
+      updateDataLoadBar(-1, 0);
       processCandidates(cached.candidates, 'オフライン・前回保存データ (' + cached.candidates.length + '件)');
       if (cached.format === 2 && cached.manifest && window.__v2State) {
         window.__v2State.active = true;
@@ -3052,15 +3090,24 @@ header nav button span:first-child{overflow-wrap:anywhere}
   }
 
   function getCandidateAge(c) {
+    // 生年月日から計算する。dob='0' 等のプレースホルダや異常値は年齢不明として扱う
+    // （従来は '0' を日付と解釈し「2026歳」と表示され、65歳以下判定も端末で揺れていた）。
+    var m = String((c && c.dob) || '').trim().match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    if (m) {
+      var now = new Date();
+      var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      if (y >= 1900 && y <= now.getFullYear() && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+        var years = now.getFullYear() - y;
+        if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) years--;
+        if (years >= 0 && years <= 110) return years;
+      }
+      return NaN;
+    }
     var age = Number(c && c.age);
-    if (Number.isFinite(age) && age > 0) return age;
-    var dob = parseDateSafe(c && c.dob);
-    if (!dob) return NaN;
-    var now = new Date();
-    var years = now.getFullYear() - dob.getFullYear();
-    if (now.getMonth() < dob.getMonth() || (now.getMonth() === dob.getMonth() && now.getDate() < dob.getDate())) years--;
-    return years;
+    if (Number.isFinite(age) && age > 0 && age <= 110) return Math.floor(age);
+    return NaN;
   }
+  window.__protoGetCandidateAge = getCandidateAge;
 
   function getRoleGroup(c) {
     var roleText = String(c.jobType || '') + ' ' + String(c.qualification || '');
