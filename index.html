@@ -114,6 +114,63 @@ header nav button span:first-child{overflow-wrap:anywhere}
   #protoJobsPanel .proto-job>div:first-child{flex:1 1 170px;min-width:0}
 }
 
+/* スマホ圧縮（2026-12-12 河添「1画面一個しか出ない、直して。上のタブももう少し小さく」）
+   ヘッダー・タブ・検索・結果バー・カードの余白と高さだけを詰める。情報・機能・文言は不変。 */
+@media(max-width:767px){
+  body{font-size:14px}
+  header{border-bottom-width:2px!important}
+  header>div:first-child{flex-wrap:wrap;padding:6px 8px 4px!important;column-gap:6px;row-gap:4px}
+  header>div:first-child>div:first-child{display:contents}
+  header>div:first-child>div:first-child>div{order:1;width:24px;height:24px;font-size:13px;border-radius:7px}
+  header h1{order:2;flex:1 1 auto;min-width:0;font-size:14.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header>div:first-child>div:last-child{order:3}
+  header>div:first-child>div:last-child button{min-height:30px;padding:4px 6px!important;font-size:10.5px}
+  #dataSourceBadge{order:4;flex:1 1 auto;min-width:0;font-size:10.5px!important;padding:2px 8px!important;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #historySyncBadge{order:5;flex:0 0 auto;font-size:10.5px!important;padding:2px 8px!important;line-height:1.35;white-space:nowrap}
+  header nav{gap:4px!important;padding:2px 8px 4px!important}
+  header nav button{flex-direction:row;min-height:36px;gap:4px;font-size:10.5px;line-height:1.2;padding:3px!important;border-radius:9px}
+  header nav button span[id^="badge-"]{font-size:11px!important;padding:0 6px!important;line-height:1.45;flex-shrink:0}
+  header>div:last-child{padding:0 8px 3px!important;font-size:9.5px;line-height:1.4}
+  main{padding:7px 8px 12px!important}
+  main>div+div{margin-top:7px!important}
+  main>div:first-child{padding:6px!important}
+  main>div:first-child>*+*{margin-top:4px!important}
+  .section-band{font-size:12.5px;padding:3px 10px;border-radius:8px;margin:0}
+  .section-band small{font-size:10px}
+  main .inline-flex>button{min-height:36px;padding:4px 8px!important;font-size:11px!important}
+  #searchInput{min-height:40px;flex:1 1 110px;padding:6px 8px!important}
+  #protoSearchClear,#btnToggleFilters{min-height:36px;padding:4px 8px!important;font-size:11px}
+  #protoSort{min-height:36px;flex:1 1 150px;font-size:12px;padding:4px 6px}
+  #protoChips{gap:4px}
+  .proto-chip{padding:2px 8px;font-size:11.5px}
+  #resultBar{padding:5px 8px;gap:3px 7px!important;align-items:center;justify-content:flex-start!important}
+  #resultBar>div{display:contents}
+  #resultBar .section-band{padding:3px 9px;font-size:12px}
+  #resultCountText{font-size:13px}
+  #resultBar button{min-height:30px;padding:3px 7px!important;font-size:10.5px!important}
+  #jobMasterSummary,#gsiStatusSummary,#autoExcludedSummary{font-size:10px;line-height:1.25}
+  #candidateList>*+*{margin-top:8px!important}
+  #candidateList>div{padding:9px 11px!important;border-radius:12px!important}
+  #candidateList>div>*+*{margin-top:5px!important}
+  #candidateList>div>div:first-child{display:flex;flex-wrap:wrap;gap:3px;align-items:center;justify-content:flex-start!important}
+  #candidateList>div>div:first-child>div{display:contents}
+  #candidateList>div>div:first-child span{font-size:10.5px!important;padding:1px 6px!important;line-height:1.35}
+  #candidateList>div>div:first-child span.font-mono{font-size:9.5px!important;letter-spacing:-.02em}
+  #candidateList .proto-badge-sub{font-size:10px!important}
+  #candidateList button,#candidateList a{min-height:0}
+  #candidateList>div>div:first-child button,#candidateList>div>div:first-child a{min-height:24px;padding:2px 6px!important;font-size:10.5px;display:inline-flex;align-items:center}
+  #candidateList h3{font-size:16.5px!important;line-height:1.3}
+  #candidateList button[aria-label$="コピー"]{min-height:24px;padding:2px 8px!important;font-size:11px!important}
+  #candidateList a[href^="tel:"]{font-size:13px;line-height:1.4}
+  #candidateList .text-xs{font-size:11.5px!important;line-height:1.35}
+  #candidateList .mt-1{margin-top:3px!important}
+  #candidateList>div>div[class~="py-2"]{padding:5px 8px!important}
+  #candidateList label{min-height:26px;padding:3px 8px!important}
+  #candidateList button.w-full{min-height:30px;padding:4px 10px!important;font-size:12px!important}
+  #candidateList .grid{gap:6px!important;padding-top:0!important}
+  #candidateList .grid button{min-height:34px;padding:5px 3px!important;font-size:11.5px!important;line-height:1.3}
+}
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
